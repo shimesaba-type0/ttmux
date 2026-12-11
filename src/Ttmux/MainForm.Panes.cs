@@ -49,6 +49,7 @@ internal sealed partial class MainForm
         var pane = new PaneView(name) { HeaderColor = headerColor, MacroPath = macroPath };
         pane.Activated += (_, _) => FocusPane(pane);
         pane.Exited += (_, _) => RemovePane(pane);
+        pane.ContextRequested += ShowPaneMenu;
         tab.Panes.Add(pane);
         tab.FocusIndex = tab.Panes.Count - 1;
         tab.Zoomed = false;
