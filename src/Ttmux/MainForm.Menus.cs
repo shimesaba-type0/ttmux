@@ -56,7 +56,7 @@ internal sealed partial class MainForm
         m.Items.Add(Item("上のペインへ", PrefixAction.FocusUp, enabled: many));
         m.Items.Add(Item("下のペインへ", PrefixAction.FocusDown, enabled: many));
 
-        var swap = new ToolStripMenuItem("入れ替える") { Enabled = many };
+        var swap = new ToolStripMenuItem("入れ替える") { Enabled = many && !pane.IsFloating };
         swap.DropDownItems.Add(Item("左と入れ替える", PrefixAction.SwapLeft));
         swap.DropDownItems.Add(Item("右と入れ替える", PrefixAction.SwapRight));
         swap.DropDownItems.Add(Item("上と入れ替える", PrefixAction.SwapUp));
@@ -75,6 +75,7 @@ internal sealed partial class MainForm
         m.Items.Add(toTab);
         m.Items.Add(Item("新しいタブへ移す", PrefixAction.ToNewTab, () => MovePaneToNewTab(pane)));
         AddMorePaneMoveItems(m, pane);
+        AddFloatItems(m, pane, tab);
         m.Items.Add(new ToolStripSeparator());
 
         m.Items.Add(Item(tab.Zoomed ? "最大化をやめる" : "一時最大化", PrefixAction.Zoom));

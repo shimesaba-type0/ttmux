@@ -103,18 +103,29 @@ internal sealed partial class MainForm
     private void MoveFocus(int dx, int dy)
     {
         var tab = CurrentTab;
-        if (tab?.LastLayout == null || tab.Panes.Count < 2) return;
-        var next = PaneTiler.Neighbor(tab.LastLayout.Panes, tab.FocusIndex, dx, dy);
+        if (tab == null || tab.Panes.Count < 2) return;
+        // 浮かせたペインも含めて、いま見えている場所で隣を探す
+        var boxes = tab.Panes.Select(p => new Box(p.Left, p.Top, p.Width, p.Height)).ToList();
+        var next = PaneTiler.Neighbor(boxes, tab.FocusIndex, dx, dy);
         if (next >= 0) FocusPane(tab.Panes[next]);
     }
 
     private void SwapPane(int dx, int dy)
     {
         var tab = CurrentTab;
-        if (tab?.LastLayout == null || tab.Panes.Count < 2) return;
+        if (tab?.LastLayout == null || tab.FocusedPane == null) return;
+        if (tab.FocusedPane.IsFloating)
+        {
+            SetHint("浮かせたペインは入れ替えられません。見出しをドラッグして動かしてください。");
+            return;
+        }
+        // タイルに並んでいるペインどうしで入れ替える
+        var tiled = tab.Panes.Select((p, index) => (p, index)).Where(x => !x.p.IsFloating).Select(x => x.index).ToList();
+        if (tiled.Count < 2) return;
         var i = tab.FocusIndex;
-        var j = PaneTiler.Neighbor(tab.LastLayout.Panes, i, dx, dy);
-        if (j < 0 || j == i) return;
+        var k = PaneTiler.Neighbor(tab.LastLayout.Panes, tiled.IndexOf(i), dx, dy);
+        if (k < 0 || tiled[k] == i) return;
+        var j = tiled[k];
         (tab.Panes[i], tab.Panes[j]) = (tab.Panes[j], tab.Panes[i]);
         tab.FocusIndex = j;
         RelayoutPanes();

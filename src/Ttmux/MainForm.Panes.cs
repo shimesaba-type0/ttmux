@@ -52,6 +52,7 @@ internal sealed partial class MainForm
         pane.Activated += (_, _) => FocusPane(pane);
         pane.Exited += (_, _) => RemovePane(pane);
         pane.ContextRequested += ShowPaneMenu;
+        pane.FloatMoved += (_, _) => OnFloatMoved(pane);
         tab.Panes.Add(pane);
         tab.FocusIndex = tab.Panes.Count - 1;
         tab.Zoomed = false;
@@ -92,6 +93,7 @@ internal sealed partial class MainForm
         if (i < 0) return;
         tab.FocusIndex = i;
         UpdatePaneDecorations();
+        if (pane.IsFloating) RaiseFloating(pane);
         if (moveKeyboard) pane.FocusTerminal();
     }
 
@@ -110,6 +112,7 @@ internal sealed partial class MainForm
                     tab.FocusIndex = i;
                     UpdatePaneDecorations();
                 }
+                if (tab.Panes[i].IsFloating) RaiseFloating(tab.Panes[i]);
                 return;
             }
         }
@@ -160,13 +163,16 @@ internal sealed partial class MainForm
             tab.LastLayout = null;
             return;
         }
-        var result = PaneTiler.Compute(tab.Layout, tab.Panes.Count, box, gap);
+        // 浮かせたペインはタイルから外し、残りだけを並べる
+        var tiled = tab.Panes.Where(p => !p.IsFloating).ToList();
+        LayoutResult? result = tiled.Count > 0 ? PaneTiler.Compute(tab.Layout, tiled.Count, box, gap) : null;
         tab.LastLayout = result;
-        for (var i = 0; i < tab.Panes.Count; i++)
+        for (var i = 0; i < tiled.Count; i++)
         {
-            tab.Panes[i].Visible = true;
-            tab.Panes[i].Bounds = ToRect(result.Panes[i]);
+            tiled[i].Visible = true;
+            tiled[i].Bounds = ToRect(result!.Panes[i]);
         }
+        PlaceFloatingPanes(tab, box);
     }
 
     private static Rectangle ToRect(Box b) => new(b.X, b.Y, b.Width, b.Height);

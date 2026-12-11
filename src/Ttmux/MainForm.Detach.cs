@@ -22,6 +22,7 @@ internal sealed partial class MainForm
         var screen = pane.RectangleToScreen(pane.ClientRectangle);
         var size = new Size(Math.Max(480, Math.Min(screen.Width, 900)), Math.Max(320, Math.Min(screen.Height, 640)));
 
+        pane.IsFloating = false;
         var i = tab.Panes.IndexOf(pane);
         tab.Panes.RemoveAt(i);
         if (tab.FocusIndex >= tab.Panes.Count) tab.FocusIndex = Math.Max(0, tab.Panes.Count - 1);
