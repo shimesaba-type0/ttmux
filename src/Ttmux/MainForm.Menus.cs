@@ -63,7 +63,7 @@ internal sealed partial class MainForm
         for (var i = 0; i < _tabs.Count; i++)
         {
             var t = _tabs[i];
-            if (t == tab) continue;
+            if (t == tab || t.Memo != null) continue;
             toTab.DropDownItems.Add(new ToolStripMenuItem($"{i + 1}  {t.Title}", null, (_, _) => MovePaneToTab(pane, t)));
         }
         toTab.Enabled = toTab.DropDownItems.Count > 0;

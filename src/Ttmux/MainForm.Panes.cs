@@ -34,7 +34,9 @@ internal sealed partial class MainForm
     /// <summary>Tera Term を起動して、今のタブに新しいペインとして入れる。</summary>
     internal async Task<PaneView?> OpenPaneAsync(string name, string? macroPath, string? host, string? extraArgs, string? iniPath, Color headerColor, WorkspaceTab? tab = null)
     {
-        tab ??= CurrentTab ?? AddTab("メイン", Theme.Accent);
+        tab ??= CurrentTab is { Memo: null } current ? current
+            : _tabs.LastOrDefault(t => t.Memo == null) ?? AddTab("メイン", Theme.Accent);
+        if (tab != CurrentTab) _tabBar.SelectedIndex = _tabs.IndexOf(tab);
         System.Diagnostics.Process process;
         try
         {
@@ -117,9 +119,12 @@ internal sealed partial class MainForm
         var current = CurrentTab;
         _paneArea.SuspendLayout();
         foreach (var tab in _tabs)
+        {
             foreach (var p in tab.Panes)
                 p.Visible = tab == current;
-        _emptyLabel.Visible = current == null || current.Panes.Count == 0;
+            if (tab.Memo != null) tab.Memo.Visible = tab == current;
+        }
+        _emptyLabel.Visible = current == null || (current.Panes.Count == 0 && current.Memo == null);
         if (current != null && current.Panes.Count == 0) current.Zoomed = false;
         _paneArea.ResumeLayout();
         RelayoutPanes();
