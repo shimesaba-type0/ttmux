@@ -1,4 +1,5 @@
 using Ttmux.Core.Config;
+using Ttmux.Core.Layout;
 using Ttmux.Native;
 using Ttmux.Panes;
 using Ttmux.Ui;
@@ -20,6 +21,8 @@ internal sealed partial class MainForm : Form
     private readonly ToolStripStatusLabel _triggerLabel = new();
     private readonly ToolStripStatusLabel _hintLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly List<WorkspaceTab> _tabs = new();
+    private readonly ToolStripDropDownButton _layoutButton = new("並べ方");
+    private readonly ToolStripButton _zoomButton = new("一時最大化") { CheckOnClick = false, ToolTipText = "トリガーのあと z" };
     private FocusWatcher? _focusWatcher;
     private readonly Label _emptyLabel = new()
     {
@@ -107,6 +110,17 @@ internal sealed partial class MainForm : Form
         _tool.Items.Add(new ToolStripButton("マクロから開く…", null, (_, _) => OpenMacroFile()) { ToolTipText = "マクロ(.ttl)を選んで Tera Term を開く" });
         _tool.Items.Add(new ToolStripButton("＋ 空のタブ", null, (_, _) => AddEmptyTab()) { ToolTipText = "トリガーのあと c" });
         _tool.Items.Add(new ToolStripSeparator());
+        _layoutButton.DropDownItems.Clear();
+        foreach (var kind in Enum.GetValues<LayoutKind>())
+        {
+            var k = kind;
+            _layoutButton.DropDownItems.Add(new ToolStripMenuItem(LayoutState.DisplayName(k), null, (_, _) => SetLayout(k)) { Tag = k });
+        }
+        _layoutButton.ToolTipText = "トリガーのあと Space で順に切り替え";
+        _tool.Items.Add(_layoutButton);
+        _tool.Items.Add(_zoomButton);
+        _zoomButton.Click += (_, _) => ToggleZoom();
+        _tool.Items.Add(new ToolStripSeparator());
         _tool.Items.Add(new ToolStripButton("設定", null, (_, _) => OpenSettings()) { Alignment = ToolStripItemAlignment.Right });
     }
 
@@ -129,6 +143,16 @@ internal sealed partial class MainForm : Form
     private void UpdateTriggerLabel()
     {
         _triggerLabel.Text = $"トリガー: Ctrl+{_settings.TriggerKey} を 2 回";
+    }
+
+    private void UpdateLayoutButtons()
+    {
+        var tab = CurrentTab;
+        if (tab == null) return;
+        _layoutButton.Text = $"並べ方: {LayoutState.DisplayName(tab.Layout.Kind)}";
+        foreach (ToolStripMenuItem item in _layoutButton.DropDownItems)
+            item.Checked = item.Tag is LayoutKind k && k == tab.Layout.Kind;
+        _zoomButton.Checked = tab.Zoomed;
     }
 
     internal void SetHint(string text) => _hintLabel.Text = text;
