@@ -60,8 +60,12 @@ internal sealed partial class MainForm
         return pane;
     }
 
+    /// <summary>閉じたタブにあって、Tera Term が閉じきるのを待っているペイン。</summary>
+    private readonly List<PaneView> _closingPanes = new();
+
     private void RemovePane(PaneView pane)
     {
+        _closingPanes.Remove(pane);
         foreach (var tab in _tabs)
         {
             var i = tab.Panes.IndexOf(pane);
