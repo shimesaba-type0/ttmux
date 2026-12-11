@@ -24,6 +24,9 @@ public sealed class AppSettings
     /// <summary>トリガーのあとのキーの上書き(操作名 → キー)。書いていない操作は既定のまま。</summary>
     public Dictionary<string, string> KeyBindings { get; set; } = new();
 
+    /// <summary>色見本に並べる「マイ配色」。"#文字色/#背景色" の形。</summary>
+    public List<string> MyColors { get; set; } = new();
+
     /// <summary>設定値を許される範囲に収める。</summary>
     public void Normalize()
     {
@@ -34,6 +37,7 @@ public sealed class AppSettings
         MacroFolder ??= "";
         TeraTermIniPath ??= "";
         KeyBindings ??= new();
+        MyColors ??= new();
     }
 
     /// <summary>Tera Term がよく入っている場所の候補。</summary>

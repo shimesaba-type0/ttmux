@@ -25,6 +25,8 @@ public enum PrefixAction
     EmptyTab,
     Detach,
     ToNewTab,
+    Colors,
+    TeraTermMenu,
     Close,
     Cancel,
     Tab1,

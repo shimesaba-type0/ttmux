@@ -32,6 +32,8 @@ public sealed class KeyMap
         [PrefixAction.EmptyTab] = "C",
         [PrefixAction.Detach] = "D",
         [PrefixAction.ToNewTab] = "N",
+        [PrefixAction.Colors] = "K",
+        [PrefixAction.TeraTermMenu] = "T",
         [PrefixAction.Close] = "X",
         [PrefixAction.Cancel] = "Escape",
         [PrefixAction.Tab1] = "D1|NumPad1",
