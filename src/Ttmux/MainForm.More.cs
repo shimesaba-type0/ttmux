@@ -12,6 +12,8 @@ internal sealed partial class MainForm
         {
             case PrefixAction.TabMoveLeft: MoveCurrentTab(-1); return true;
             case PrefixAction.TabMoveRight: MoveCurrentTab(1); return true;
+            case PrefixAction.ShowNumbers: ShowNumbers(); return true;
+            case PrefixAction.FindWindow: FindWindow(); return true;
             case PrefixAction.ToNewTab:
                 if (pane != null) MovePaneToNewTab(pane);
                 return true;

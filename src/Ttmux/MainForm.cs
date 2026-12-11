@@ -61,9 +61,14 @@ internal sealed partial class MainForm : Form
         Controls.Add(_tool);
         Controls.Add(_status);
 
-        _tabBar.SelectedIndexChanged += (_, _) => ShowCurrentTab();
+        _tabBar.SelectedIndexChanged += (_, _) =>
+        {
+            HideNumbers();
+            ShowCurrentTab();
+        };
         SetupTabs();
         SetupSplitters();
+        SetupFind();
         _paneArea.Resize += (_, _) => RelayoutPanes();
         AddTab("メイン", Theme.Accent);
 
@@ -126,6 +131,8 @@ internal sealed partial class MainForm : Form
         }
         _layoutButton.ToolTipText = "トリガーのあと Space で順に切り替え";
         _tool.Items.Add(_layoutButton);
+        _tool.Items.Add(new ToolStripButton("番号", null, (_, _) => ShowNumbers()) { ToolTipText = "ペインに大きな番号を出す(トリガーのあと q)。出ている間に数字でそのペインへ" });
+        _tool.Items.Add(new ToolStripButton("探す", null, (_, _) => FindWindow()) { ToolTipText = "ウィンドウを名前で探す(トリガーのあと w)" });
         _tool.Items.Add(_zoomButton);
         _zoomButton.Click += (_, _) => ToggleZoom();
         _tool.Items.Add(new ToolStripSeparator());

@@ -16,6 +16,8 @@ internal sealed class PaneView : Control
         BackColor = Color.FromArgb(0x1E, 0x22, 0x27),
     };
     private bool _focused;
+    private bool _flashOn;
+    private System.Windows.Forms.Timer? _flashTimer;
     private int _number;
 
     public PaneView(string name)
@@ -68,6 +70,27 @@ internal sealed class PaneView : Control
         set { _focused = value; Invalidate(); }
     }
 
+    /// <summary>見出しを数回光らせて、どこにあるかを知らせる。</summary>
+    public void Flash()
+    {
+        _flashTimer?.Dispose();
+        var count = 0;
+        _flashTimer = new System.Windows.Forms.Timer { Interval = 220 };
+        _flashTimer.Tick += (_, _) =>
+        {
+            _flashOn = !_flashOn;
+            Invalidate();
+            if (++count >= 8)
+            {
+                _flashOn = false;
+                _flashTimer?.Dispose();
+                _flashTimer = null;
+                Invalidate();
+            }
+        };
+        _flashTimer.Start();
+    }
+
     public void ShowMessage(string text)
     {
         _message.Text = text;
@@ -100,6 +123,12 @@ internal sealed class PaneView : Control
 
     public void FocusTerminal() => _host.FocusChild();
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _flashTimer?.Dispose();
+        base.Dispose(disposing);
+    }
+
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
@@ -131,8 +160,8 @@ internal sealed class PaneView : Control
     {
         var g = e.Graphics;
         var hh = LogicalToDeviceUnits(HeaderHeight);
-        g.Clear(_focused ? Theme.Accent : Theme.Line);
-        using (var head = new SolidBrush(_focused ? Theme.Panel : Theme.Back))
+        g.Clear(_flashOn ? Theme.Prefix : _focused ? Theme.Accent : Theme.Line);
+        using (var head = new SolidBrush(_flashOn ? Theme.Prefix : _focused ? Theme.Panel : Theme.Back))
             g.FillRectangle(head, 0, 0, Width, hh);
         using (var bar = new SolidBrush(HeaderColor))
             g.FillRectangle(bar, 0, 0, LogicalToDeviceUnits(4), hh);
