@@ -9,6 +9,11 @@ internal sealed partial class MainForm
     partial void AddMorePaneItems(ContextMenuStrip menu, PaneView pane)
     {
         menu.Items.Add(new ToolStripSeparator());
+        var macro = new ToolStripMenuItem("マクロ") { Enabled = pane.MacroPath != null };
+        macro.DropDownItems.Add(Item("エディタで開く", PrefixAction.EditMacro, () => EditMacro(pane)));
+        macro.DropDownItems.Add(Item("ビューワーで見る", PrefixAction.Viewer, () => ViewMacro(pane)));
+        macro.DropDownItems.Add(new ToolStripMenuItem("マクロのヘルプ", null, (_, _) => OpenMacroHelp()));
+        menu.Items.Add(macro);
         menu.Items.Add(Item("色を変える…", PrefixAction.Colors, () => OpenColorPanel(pane)));
         menu.Items.Add(Item("Tera Term のメニュー", PrefixAction.TeraTermMenu,
             () => { var at = Cursor.Position; BeginInvoke(() => ShowTeraTermMenu(pane, at)); }, enabled: pane.Host.Menu != IntPtr.Zero));
