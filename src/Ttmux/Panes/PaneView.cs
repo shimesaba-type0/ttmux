@@ -1,0 +1,132 @@
+using System.Diagnostics;
+using Ttmux.Ui;
+
+namespace Ttmux.Panes;
+
+/// <summary>ペイン 1 つ分。上に見出し(番号・名前)、下に Tera Term の入れ物。</summary>
+internal sealed class PaneView : Control
+{
+    private const int HeaderHeight = 22;
+    private readonly WindowHost _host = new();
+    private readonly Label _message = new()
+    {
+        Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter,
+        ForeColor = Color.Gainsboro,
+        BackColor = Color.FromArgb(0x1E, 0x22, 0x27),
+    };
+    private bool _focused;
+    private int _number;
+
+    public PaneView(string name)
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        PaneName = name;
+        Font = Theme.UiFont(9f);
+        BackColor = Theme.Panel;
+        Controls.Add(_host);
+        Controls.Add(_message);
+        _message.Visible = false;
+        _host.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
+        _message.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>ペインがクリックされたなど、選ばれたとき。</summary>
+    public event EventHandler? Activated;
+
+    /// <summary>中の Tera Term が終了したとき。</summary>
+    public event EventHandler? Exited;
+
+    public string PaneName { get; set; }
+
+    /// <summary>見出しの色(グループ色)。</summary>
+    public Color HeaderColor { get; set; } = Theme.Neutral;
+
+    /// <summary>このペインを開いたマクロ(あれば)。</summary>
+    public string? MacroPath { get; set; }
+
+    public Process? Process { get; private set; }
+
+    public WindowHost Host => _host;
+
+    public int Number
+    {
+        get => _number;
+        set { _number = value; Invalidate(); }
+    }
+
+    public bool IsFocusedPane
+    {
+        get => _focused;
+        set { _focused = value; Invalidate(); }
+    }
+
+    public void ShowMessage(string text)
+    {
+        _message.Text = text;
+        _message.Visible = true;
+        _message.BringToFront();
+    }
+
+    public void HideMessage() => _message.Visible = false;
+
+    /// <summary>起動した Tera Term を見張り、ウィンドウが出たら入れる。</summary>
+    public async Task AttachProcessAsync(Process process)
+    {
+        Process = process;
+        process.Exited += (_, _) =>
+        {
+            if (IsHandleCreated) BeginInvoke(() => Exited?.Invoke(this, EventArgs.Empty));
+        };
+        ShowMessage($"{PaneName} を開いています…");
+        var hwnd = await TeraTermLauncher.WaitForWindowAsync(process, TimeSpan.FromSeconds(20));
+        if (hwnd == IntPtr.Zero)
+        {
+            if (process.HasExited) return;
+            ShowMessage("Tera Term のウィンドウが見つかりませんでした。\r\nTera Term 側でダイアログが出ていないか確認してください。");
+            return;
+        }
+        HideMessage();
+        _host.Attach(hwnd);
+        LayoutChildren();
+    }
+
+    public void FocusTerminal() => _host.FocusChild();
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        LayoutChildren();
+    }
+
+    private void LayoutChildren()
+    {
+        var hh = LogicalToDeviceUnits(HeaderHeight);
+        var border = _focused ? 2 : 1;
+        var r = new Rectangle(border, hh, Math.Max(1, Width - border * 2), Math.Max(1, Height - hh - border));
+        _host.Bounds = r;
+        _message.Bounds = r;
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        Activated?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        var hh = LogicalToDeviceUnits(HeaderHeight);
+        g.Clear(_focused ? Theme.Accent : Theme.Line);
+        using (var head = new SolidBrush(_focused ? Theme.Panel : Theme.Back))
+            g.FillRectangle(head, 0, 0, Width, hh);
+        using (var bar = new SolidBrush(HeaderColor))
+            g.FillRectangle(bar, 0, 0, LogicalToDeviceUnits(4), hh);
+        var label = $"#{_number}  {PaneName}";
+        using var bold = new Font(Font, _focused ? FontStyle.Bold : FontStyle.Regular);
+        TextRenderer.DrawText(g, label, bold, new Rectangle(LogicalToDeviceUnits(10), 0, Width - LogicalToDeviceUnits(14), hh),
+            _focused ? Theme.Text : Theme.SubText, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        LayoutChildren();
+    }
+}

@@ -1,4 +1,6 @@
 using Ttmux.Core.Config;
+using Ttmux.Native;
+using Ttmux.Panes;
 using Ttmux.Ui;
 
 namespace Ttmux;
@@ -17,6 +19,8 @@ internal sealed partial class MainForm : Form
     private readonly StatusStrip _status = new() { SizingGrip = true };
     private readonly ToolStripStatusLabel _triggerLabel = new();
     private readonly ToolStripStatusLabel _hintLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+    private readonly List<WorkspaceTab> _tabs = new();
+    private FocusWatcher? _focusWatcher;
     private readonly Label _emptyLabel = new()
     {
         Dock = DockStyle.Fill,
@@ -52,8 +56,9 @@ internal sealed partial class MainForm : Form
         Controls.Add(_tool);
         Controls.Add(_status);
 
-        _tabBar.Add(new TabHeader("メイン", Theme.Accent));
-        _tabBar.SelectedIndex = 0;
+        _tabBar.SelectedIndexChanged += (_, _) => ShowCurrentTab();
+        _paneArea.Resize += (_, _) => RelayoutPanes();
+        AddTab("メイン", Theme.Accent);
 
         UpdateTriggerLabel();
         SetHint("");
@@ -65,11 +70,41 @@ internal sealed partial class MainForm : Form
         _split.SplitterDistance = LogicalToDeviceUnits(220);
         if (string.IsNullOrEmpty(_settings.TeraTermPath) || !File.Exists(_settings.TeraTermPath))
             SetHint("Tera Term の場所が見つかりません。設定で ttermpro.exe を指定してください。");
+        _focusWatcher = new FocusWatcher();
+        _focusWatcher.FocusChanged += OnForeignFocus;
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.Cancel) return;
+        var panes = _tabs.SelectMany(t => t.Panes).Where(p => p.Host.HasChild).ToList();
+        if (panes.Count == 0) return;
+        var r = MessageBox.Show(this,
+            $"Tera Term が {panes.Count} 個開いています。\r\n\r\nはい: Tera Term も閉じる\r\nいいえ: Tera Term はデスクトップに戻して ttmux だけ閉じる",
+            "ttmux を閉じる", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (r == DialogResult.Cancel)
+        {
+            e.Cancel = true;
+            return;
+        }
+        foreach (var p in panes)
+        {
+            if (r == DialogResult.Yes) p.Host.CloseChild();
+            else p.Host.Release(restore: true);
+        }
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _focusWatcher?.Dispose();
+        base.OnFormClosed(e);
     }
 
     private void BuildToolbar()
     {
         _tool.Items.Add(new ToolStripButton("ランチャー", null, (_, _) => OpenLauncher()) { ToolTipText = "トリガーのあと f" });
+        _tool.Items.Add(new ToolStripButton("マクロから開く…", null, (_, _) => OpenMacroFile()) { ToolTipText = "マクロ(.ttl)を選んで Tera Term を開く" });
         _tool.Items.Add(new ToolStripButton("＋ 空のタブ", null, (_, _) => AddEmptyTab()) { ToolTipText = "トリガーのあと c" });
         _tool.Items.Add(new ToolStripSeparator());
         _tool.Items.Add(new ToolStripButton("設定", null, (_, _) => OpenSettings()) { Alignment = ToolStripItemAlignment.Right });
@@ -80,11 +115,7 @@ internal sealed partial class MainForm : Form
         SetHint("ランチャーはこのあと実装します。");
     }
 
-    private void AddEmptyTab()
-    {
-        _tabBar.Add(new TabHeader("新しいタブ", Theme.Neutral));
-        _tabBar.SelectedIndex = _tabBar.Items.Count - 1;
-    }
+    private void AddEmptyTab() => AddTab("新しいタブ", Theme.Neutral);
 
     private void OpenSettings()
     {
