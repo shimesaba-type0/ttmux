@@ -23,6 +23,10 @@ internal sealed partial class MainForm
 
     private sealed record HostNode(LaunchItem Item);
 
+    private sealed record WorkspaceNode(string Path);
+
+    private FileSystemWatcher? _workspaceWatcher;
+
     private void SetupSidebar()
     {
         _sidebar.Controls.Clear();
@@ -45,13 +49,20 @@ internal sealed partial class MainForm
         _hostTree.NodeMouseDoubleClick += (_, e) =>
         {
             if (e.Node.Tag is HostNode h) _ = LaunchAsync(h.Item, _sidebarHosts, ModifierKeys.HasFlag(Keys.Shift));
+            else if (e.Node.Tag is WorkspaceNode w) _ = RunWorkspaceAsync(w.Path);
         };
         _hostTree.KeyDown += (_, e) =>
         {
-            if (e.KeyCode == Keys.Enter && _hostTree.SelectedNode?.Tag is HostNode h)
+            if (e.KeyCode != Keys.Enter) return;
+            if (_hostTree.SelectedNode?.Tag is HostNode h)
             {
                 e.SuppressKeyPress = true;
                 _ = LaunchAsync(h.Item, _sidebarHosts, e.Shift);
+            }
+            else if (_hostTree.SelectedNode?.Tag is WorkspaceNode w)
+            {
+                e.SuppressKeyPress = true;
+                _ = RunWorkspaceAsync(w.Path);
             }
         };
         _hostTree.NodeMouseClick += (_, e) =>
@@ -59,6 +70,8 @@ internal sealed partial class MainForm
             if (e.Button != MouseButtons.Right) return;
             _hostTree.SelectedNode = e.Node;
             if (e.Node.Tag is HostNode h) ShowHostMenu(h.Item, e.Location);
+            else if (e.Node.Tag is WorkspaceNode w) ShowWorkspaceMenu(w.Path, e.Location);
+            else if (e.Node.Tag is "workspaces") ShowWorkspaceMenu(null, e.Location);
         };
 
         try
@@ -77,6 +90,23 @@ internal sealed partial class MainForm
         catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
         {
             _hostsWatcher = null;
+        }
+        try
+        {
+            Directory.CreateDirectory(_paths.WorkspaceDir);
+            _workspaceWatcher = new FileSystemWatcher(_paths.WorkspaceDir, "*.wm")
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName,
+                SynchronizingObject = this,
+                EnableRaisingEvents = true,
+            };
+            _workspaceWatcher.Created += (_, _) => RefreshSidebar();
+            _workspaceWatcher.Deleted += (_, _) => RefreshSidebar();
+            _workspaceWatcher.Renamed += (_, _) => RefreshSidebar();
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+        {
+            _workspaceWatcher = null;
         }
         RefreshSidebar();
     }
@@ -133,12 +163,19 @@ internal sealed partial class MainForm
                     parent.Nodes.Add(new TreeNode(item.Name) { Tag = new HostNode(item), ToolTipText = Describe(item) });
             }
         }
+        if (_hostTree.Nodes.Count == 0)
+            _hostTree.Nodes.Add(new TreeNode("(ホストはまだありません。✎ で書けます)") { ForeColor = Theme.SubText });
+
+        var ws = new TreeNode("ワークスペース") { Tag = "workspaces", ToolTipText = "右クリックで新しく作れます" };
+        foreach (var file in WorkspaceFiles())
+            ws.Nodes.Add(new TreeNode(Path.GetFileNameWithoutExtension(file)) { Tag = new WorkspaceNode(file), ToolTipText = file });
+        if (ws.Nodes.Count == 0) ws.Nodes.Add(new TreeNode("(右クリックで作れます)") { ForeColor = Theme.SubText });
+        _hostTree.Nodes.Add(ws);
+
         foreach (var n in _hostTree.Nodes.Cast<TreeNode>().SelectMany(Flatten).Where(n => n.Tag is string))
             if (!collapsed.Contains(n.FullPath)) n.Expand();
         _hostTree.ShowNodeToolTips = true;
         _hostTree.EndUpdate();
-        if (_hostTree.Nodes.Count == 0)
-            _hostTree.Nodes.Add(new TreeNode("(まだありません。✎ で書けます)") { ForeColor = Theme.SubText });
     }
 
     private static IEnumerable<TreeNode> Flatten(TreeNode n) =>
@@ -164,11 +201,12 @@ internal sealed partial class MainForm
         using (var back = new SolidBrush(selected ? Theme.Panel : Theme.Back)) g.FillRectangle(back, bounds);
 
         var x = bounds.X + 2;
-        var font = e.Node.Tag is "group" ? new Font(_hostTree.Font, FontStyle.Bold) : _hostTree.Font;
+        var font = e.Node.Tag is "group" or "workspaces" ? new Font(_hostTree.Font, FontStyle.Bold) : _hostTree.Font;
         try
         {
             Color? chip = e.Node.Tag switch
             {
+                "workspaces" => Theme.Prefix,
                 "group" => ColorText.Parse(_sidebarHosts.Groups.FirstOrDefault(gr => gr.Name == e.Node.Text)?.Color, Theme.Neutral),
                 HostNode h when h.Item.Env != null => ColorText.Parse(_sidebarHosts.Environments.FirstOrDefault(en => en.Name == h.Item.Env)?.Bg, Theme.Neutral),
                 HostNode h when h.Item.Bg != null => ColorText.Parse(h.Item.Bg, Theme.Neutral),
@@ -176,8 +214,9 @@ internal sealed partial class MainForm
             };
             if (chip is { } c)
             {
-                var size = e.Node.Tag is "group" ? 4 : 10;
-                var h = e.Node.Tag is "group" ? bounds.Height - 8 : 10;
+                var isGroup = e.Node.Tag is "group" or "workspaces";
+                var size = isGroup ? 4 : 10;
+                var h = isGroup ? bounds.Height - 8 : 10;
                 using var b = new SolidBrush(c);
                 g.FillRectangle(b, x, bounds.Y + (bounds.Height - h) / 2, size, h);
                 if (e.Node.Tag is HostNode) using (var p = new Pen(Theme.Line)) g.DrawRectangle(p, x, bounds.Y + (bounds.Height - h) / 2, size, h);
