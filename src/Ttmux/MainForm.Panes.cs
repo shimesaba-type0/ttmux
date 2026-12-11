@@ -1,3 +1,4 @@
+using Ttmux.Core.Layout;
 using Ttmux.Native;
 using Ttmux.Panes;
 using Ttmux.Ui;
@@ -50,6 +51,7 @@ internal sealed partial class MainForm
         pane.Exited += (_, _) => RemovePane(pane);
         tab.Panes.Add(pane);
         tab.FocusIndex = tab.Panes.Count - 1;
+        tab.Zoomed = false;
         _paneArea.Controls.Add(pane);
         ShowCurrentTab();
         await pane.AttachProcessAsync(process);
@@ -113,6 +115,7 @@ internal sealed partial class MainForm
             foreach (var p in tab.Panes)
                 p.Visible = tab == current;
         _emptyLabel.Visible = current == null || current.Panes.Count == 0;
+        if (current != null && current.Panes.Count == 0) current.Zoomed = false;
         _paneArea.ResumeLayout();
         RelayoutPanes();
         UpdatePaneDecorations();
@@ -133,12 +136,56 @@ internal sealed partial class MainForm
     private void RelayoutPanes()
     {
         var tab = CurrentTab;
+        UpdateLayoutButtons();
         if (tab == null || tab.Panes.Count == 0) return;
         var area = _paneArea.ClientRectangle;
+        var box = new Box(area.X, area.Y, area.Width, area.Height);
         var gap = LogicalToDeviceUnits(4);
-        var n = tab.Panes.Count;
-        var w = (area.Width - gap * (n + 1)) / n;
-        for (var i = 0; i < n; i++)
-            tab.Panes[i].Bounds = new Rectangle(gap + i * (w + gap), gap, Math.Max(1, w), Math.Max(1, area.Height - gap * 2));
+        if (tab.Zoomed && tab.FocusedPane != null)
+        {
+            var only = PaneTiler.Compute(tab.Layout, 1, box, gap).Panes[0];
+            foreach (var p in tab.Panes) p.Visible = p == tab.FocusedPane;
+            tab.FocusedPane.Bounds = ToRect(only);
+            tab.LastLayout = null;
+            return;
+        }
+        var result = PaneTiler.Compute(tab.Layout, tab.Panes.Count, box, gap);
+        tab.LastLayout = result;
+        for (var i = 0; i < tab.Panes.Count; i++)
+        {
+            tab.Panes[i].Visible = true;
+            tab.Panes[i].Bounds = ToRect(result.Panes[i]);
+        }
+    }
+
+    private static Rectangle ToRect(Box b) => new(b.X, b.Y, b.Width, b.Height);
+
+    /// <summary>並べ方を切り替える。</summary>
+    internal void SetLayout(LayoutKind kind)
+    {
+        var tab = CurrentTab;
+        if (tab == null) return;
+        tab.Layout.Kind = kind;
+        tab.Layout.ResetWeights();
+        tab.Zoomed = false;
+        RelayoutPanes();
+        SetHint($"並べ方: {LayoutState.DisplayName(kind)}");
+    }
+
+    internal void CycleLayout()
+    {
+        var tab = CurrentTab;
+        if (tab != null) SetLayout(LayoutState.Next(tab.Layout.Kind));
+    }
+
+    /// <summary>選択中のペインを一時的に最大化する / 戻す。</summary>
+    internal void ToggleZoom()
+    {
+        var tab = CurrentTab;
+        if (tab == null || tab.FocusedPane == null) return;
+        tab.Zoomed = !tab.Zoomed;
+        RelayoutPanes();
+        tab.FocusedPane?.FocusTerminal();
+        SetHint(tab.Zoomed ? $"{tab.FocusedPane?.PaneName} を最大化しています。もう一度 z で戻ります。" : "");
     }
 }
