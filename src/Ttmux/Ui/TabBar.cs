@@ -21,8 +21,13 @@ internal sealed class TabBar : Control
 {
     private readonly List<TabHeader> _items = new();
     private readonly List<Rectangle> _rects = new();
+    private readonly List<Rectangle> _closeRects = new();
     private int _selected = -1;
     private int _hot = -1;
+    private int _dragFrom = -1;
+    private Point _dragStart;
+    private bool _dragging;
+    private int _dropTarget = -1;
 
     public TabBar()
     {
@@ -33,6 +38,21 @@ internal sealed class TabBar : Control
     }
 
     public event EventHandler? SelectedIndexChanged;
+
+    /// <summary>タブをドラッグで動かした(元の位置, 新しい位置)。</summary>
+    public event Action<int, int>? TabMoveRequested;
+
+    /// <summary>タブの × か中クリックで閉じようとした。</summary>
+    public event Action<int>? TabCloseRequested;
+
+    /// <summary>タブをダブルクリックした(名前の変更)。</summary>
+    public event Action<int>? TabRenameRequested;
+
+    /// <summary>タブを右クリックした(タブの位置, 画面上の点)。</summary>
+    public event Action<int, Point>? TabContextRequested;
+
+    /// <summary>タブの無い所をダブルクリックした。</summary>
+    public event EventHandler? EmptyAreaDoubleClicked;
 
     public IReadOnlyList<TabHeader> Items => _items;
 
@@ -98,40 +118,91 @@ internal sealed class TabBar : Control
     {
         base.OnMouseDown(e);
         var i = HitTest(e.Location);
-        if (i >= 0 && e.Button is MouseButtons.Left or MouseButtons.Right) SelectedIndex = i;
+        if (i < 0) return;
+        if (e.Button == MouseButtons.Middle)
+        {
+            TabCloseRequested?.Invoke(i);
+            return;
+        }
+        if (e.Button == MouseButtons.Left && i < _closeRects.Count && _closeRects[i].Contains(e.Location))
+        {
+            TabCloseRequested?.Invoke(i);
+            return;
+        }
+        if (e.Button is MouseButtons.Left or MouseButtons.Right) SelectedIndex = i;
+        if (e.Button == MouseButtons.Left)
+        {
+            _dragFrom = i;
+            _dragStart = e.Location;
+            _dragging = false;
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.Button == MouseButtons.Right)
+        {
+            var i = HitTest(e.Location);
+            if (i >= 0) TabContextRequested?.Invoke(i, PointToScreen(e.Location));
+        }
+        if (_dragging && _dropTarget >= 0 && _dropTarget != _dragFrom)
+            TabMoveRequested?.Invoke(_dragFrom, _dropTarget);
+        _dragFrom = -1;
+        _dragging = false;
+        _dropTarget = -1;
+        Cursor = Cursors.Default;
+        Invalidate();
+    }
+
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        base.OnMouseDoubleClick(e);
+        if (e.Button != MouseButtons.Left) return;
+        var i = HitTest(e.Location);
+        if (i >= 0) TabRenameRequested?.Invoke(i);
+        else EmptyAreaDoubleClicked?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
         var i = HitTest(e.Location);
+        if (_dragFrom >= 0 && e.Button == MouseButtons.Left)
+        {
+            var d = SystemInformation.DragSize;
+            if (!_dragging && (Math.Abs(e.X - _dragStart.X) > d.Width || Math.Abs(e.Y - _dragStart.Y) > d.Height))
+            {
+                _dragging = true;
+                Cursor = Cursors.SizeWE;
+            }
+            if (_dragging && i != _dropTarget)
+            {
+                _dropTarget = i;
+                Invalidate();
+            }
+        }
         if (i != _hot)
         {
             _hot = i;
             Invalidate();
         }
     }
-
-    protected override void OnMouseLeave(EventArgs e)
-    {
-        base.OnMouseLeave(e);
-        _hot = -1;
-        Invalidate();
-    }
-
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(BackColor);
         _rects.Clear();
+        _closeRects.Clear();
         var x = 6;
+        var closeSize = LogicalToDeviceUnits(14);
         for (var i = 0; i < _items.Count; i++)
         {
             var it = _items[i];
             var label = $"{i + 1}  {it.Title}";
             var size = TextRenderer.MeasureText(g, label, Font);
-            var r = new Rectangle(x, 4, size.Width + 28, Height - 4);
+            var r = new Rectangle(x, 4, size.Width + 28 + closeSize, Height - 4);
             _rects.Add(r);
             var selected = i == _selected;
             using (var back = new SolidBrush(selected ? Theme.Panel : (i == _hot ? Color.FromArgb(0xEA, 0xEC, 0xF0) : BackColor)))
@@ -144,9 +215,19 @@ internal sealed class TabBar : Control
             }
             using (var bar = new SolidBrush(it.Color))
                 g.FillRectangle(bar, r.Left, r.Top, r.Width, selected ? 3 : 2);
-            var tr = new Rectangle(r.Left + 12, r.Top, r.Width - 16, r.Height);
+            var tr = new Rectangle(r.Left + 12, r.Top, r.Width - 16 - closeSize, r.Height);
             TextRenderer.DrawText(g, label, Font, tr, selected ? Theme.Text : Theme.SubText,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
+            var cr = new Rectangle(r.Right - closeSize - 6, r.Top + (r.Height - closeSize) / 2, closeSize, closeSize);
+            _closeRects.Add(cr);
+            if (selected || i == _hot)
+                TextRenderer.DrawText(g, "×", Font, cr, Theme.SubText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            if (_dragging && i == _dropTarget && i != _dragFrom)
+            {
+                using var mark = new SolidBrush(Theme.Accent);
+                var left = _dropTarget < _dragFrom;
+                g.FillRectangle(mark, left ? r.Left - 2 : r.Right - 1, r.Top, 3, r.Height);
+            }
             x = r.Right + 2;
         }
         using var linePen = new Pen(Theme.Line);
