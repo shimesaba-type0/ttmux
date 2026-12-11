@@ -1,0 +1,41 @@
+namespace Ttmux.Core.Config;
+
+/// <summary>ttmux 全体の設定。%APPDATA%\ttmux\settings.json に保存する。</summary>
+public sealed class AppSettings
+{
+    /// <summary>Tera Term 本体(ttermpro.exe)の場所。</summary>
+    public string TeraTermPath { get; set; } = "";
+
+    /// <summary>マクロ(.ttl)を置いているフォルダー。ランチャーの候補になる。</summary>
+    public string MacroFolder { get; set; } = "";
+
+    /// <summary>マクロ編集に使うエディタ。既定はメモ帳。</summary>
+    public string EditorPath { get; set; } = "notepad.exe";
+
+    /// <summary>トリガーキー(Ctrl と一緒に押すキー)。既定は G。</summary>
+    public string TriggerKey { get; set; } = "G";
+
+    /// <summary>トリガーの 2 回押しとみなす間隔(ミリ秒)。</summary>
+    public int TriggerIntervalMs { get; set; } = 500;
+
+    /// <summary>設定値を許される範囲に収める。</summary>
+    public void Normalize()
+    {
+        if (string.IsNullOrWhiteSpace(EditorPath)) EditorPath = "notepad.exe";
+        TriggerKey = string.IsNullOrWhiteSpace(TriggerKey) ? "G" : TriggerKey.Trim().ToUpperInvariant();
+        TriggerIntervalMs = Math.Clamp(TriggerIntervalMs, 150, 2000);
+        TeraTermPath ??= "";
+        MacroFolder ??= "";
+    }
+
+    /// <summary>Tera Term がよく入っている場所の候補。</summary>
+    public static IEnumerable<string> TeraTermPathCandidates(string programFilesX86, string programFiles)
+    {
+        foreach (var root in new[] { programFilesX86, programFiles })
+        {
+            if (string.IsNullOrEmpty(root)) continue;
+            yield return Path.Combine(root, "teraterm5", "ttermpro.exe");
+            yield return Path.Combine(root, "teraterm", "ttermpro.exe");
+        }
+    }
+}
