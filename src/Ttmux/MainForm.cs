@@ -92,7 +92,7 @@ internal sealed partial class MainForm : Form
         base.OnFormClosing(e);
         if (e.Cancel) return;
         SaveMemos();
-        var panes = _tabs.SelectMany(t => t.Panes).Where(p => p.Host.HasChild).ToList();
+        var panes = AllPanes().Where(p => p.Host.HasChild).ToList();
         if (panes.Count == 0) return;
         var r = MessageBox.Show(this,
             $"Tera Term が {panes.Count} 個開いています。\r\n\r\nはい: Tera Term も閉じる\r\nいいえ: Tera Term はデスクトップに戻して ttmux だけ閉じる",
