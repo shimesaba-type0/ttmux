@@ -12,6 +12,7 @@ internal sealed partial class MainForm
         _tabBar.TabCloseRequested += i => CloseTab(i);
         _tabBar.TabRenameRequested += RenameTab;
         _tabBar.EmptyAreaDoubleClicked += (_, _) => AddEmptyTab();
+        _tabBar.TabContextRequested += ShowTabMenu;
     }
 
     /// <summary>タブの位置を変える。選択中のタブは選択されたまま。</summary>

@@ -29,10 +29,17 @@ internal sealed class PaneView : Control
         _message.Visible = false;
         _host.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
+        _message.MouseUp += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Right) ContextRequested?.Invoke(this, _message.PointToScreen(e.Location));
+        };
     }
 
     /// <summary>ペインがクリックされたなど、選ばれたとき。</summary>
     public event EventHandler? Activated;
+
+    /// <summary>見出しが右クリックされたとき(画面上の点)。</summary>
+    public event Action<PaneView, Point>? ContextRequested;
 
     /// <summary>中の Tera Term が終了したとき。</summary>
     public event EventHandler? Exited;
@@ -112,6 +119,12 @@ internal sealed class PaneView : Control
     {
         base.OnMouseDown(e);
         Activated?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.Button == MouseButtons.Right) ContextRequested?.Invoke(this, PointToScreen(e.Location));
     }
 
     protected override void OnPaint(PaintEventArgs e)
