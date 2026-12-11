@@ -13,10 +13,13 @@ internal sealed class SettingsForm : Form
     private readonly TextBox _editor = new() { Width = 360 };
     private readonly ComboBox _triggerKey = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120 };
     private readonly NumericUpDown _interval = new() { Minimum = 150, Maximum = 2000, Increment = 50, Width = 80 };
+    private readonly Label _keysNote = new() { AutoSize = true, ForeColor = Theme.SubText, Anchor = AnchorStyles.Left };
+    private Dictionary<string, string> _bindings;
 
     public SettingsForm(AppSettings settings)
     {
         _settings = settings;
+        _bindings = new Dictionary<string, string>(settings.KeyBindings);
         Text = "設定";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -36,6 +39,13 @@ internal sealed class SettingsForm : Form
         AddRow(grid, "マクロ編集に使うエディタ", _editor, Browse(_editor, file: true, "実行ファイル (*.exe)|*.exe"));
         AddRow(grid, "トリガーキー(2 回押し)", _triggerKey, null);
         AddRow(grid, "2 回押しの間隔(ミリ秒)", _interval, null);
+        var keysButton = new Button { Text = "キーの一覧と変更…", AutoSize = true };
+        keysButton.Click += (_, _) => EditKeys();
+        var keysRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        keysRow.Controls.Add(keysButton);
+        keysRow.Controls.Add(_keysNote);
+        AddRow(grid, "トリガーのあとのキー", keysRow, null);
+        UpdateKeysNote();
         var note = new Label
         {
             Text = "トリガーキーを 1 回だけ押したときは、ふつうに端末へ届きます。\r\n既定のエディタはメモ帳です。\r\n色を付けるときは、Tera Term の設定ファイルを写して色だけ変えたものを使います(元のファイルは変えません)。",
@@ -79,8 +89,21 @@ internal sealed class SettingsForm : Form
         _settings.EditorPath = _editor.Text.Trim().Trim('"');
         _settings.TriggerKey = ((string)_triggerKey.SelectedItem!).Replace("Ctrl+", "");
         _settings.TriggerIntervalMs = (int)_interval.Value;
+        _settings.KeyBindings = _bindings;
         _settings.Normalize();
     }
+
+    private void EditKeys()
+    {
+        var trigger = ((string?)_triggerKey.SelectedItem ?? "Ctrl+G").Replace("Ctrl+", "");
+        using var dlg = new KeyBindingsForm(_bindings, trigger);
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        _bindings = dlg.Result;
+        UpdateKeysNote();
+    }
+
+    private void UpdateKeysNote() =>
+        _keysNote.Text = _bindings.Count == 0 ? "既定のまま" : $"{_bindings.Count} 個の操作を既定から変えています";
 
     private static void AddRow(TableLayoutPanel grid, string label, Control input, Control? extra)
     {

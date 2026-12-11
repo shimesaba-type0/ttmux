@@ -121,7 +121,8 @@ public sealed class KeyMap
         return shift ? "Shift+" + shown : shown;
     }
 
-    private static string Normalize(string chord)
+    /// <summary>キーの書き方をそろえる。例: "shift+a" → "Shift+A"、"1" → "D1"。</summary>
+    public static string Normalize(string chord)
     {
         chord = chord.Trim();
         if (chord.Length == 0) return "";
@@ -135,4 +136,58 @@ public sealed class KeyMap
         if (chord.Length == 1 && char.IsDigit(chord[0])) chord = "D" + chord;
         return shift ? "Shift+" + chord : chord;
     }
+
+    /// <summary>操作ごとのキーの一覧から、既定と違うものだけを設定に書く形(操作名 → "キー|キー")にする。キーを外した操作は空文字で残す。</summary>
+    public static Dictionary<string, string> ToOverrides(IReadOnlyDictionary<PrefixAction, IReadOnlyList<string>> edited)
+    {
+        var result = new Dictionary<string, string>();
+        foreach (var (action, chords) in edited)
+        {
+            if (action == PrefixAction.None) continue;
+            var now = Join(chords);
+            var def = Defaults.TryGetValue(action, out var d) ? Join(d.Split('|')) : "";
+            if (!string.Equals(now, def, StringComparison.OrdinalIgnoreCase)) result[action.ToString()] = now;
+        }
+        return result;
+    }
+
+    /// <summary>キーの一覧を "A|Shift+B" の形にする(書き方をそろえ、重なりを除く)。</summary>
+    public static string Join(IEnumerable<string> chords) =>
+        string.Join("|", chords.Select(Normalize).Where(c => c.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>設定画面に出す操作の名前。</summary>
+    public static string Label(PrefixAction action) => action switch
+    {
+        PrefixAction.FocusLeft => "左のペインへ移る",
+        PrefixAction.FocusRight => "右のペインへ移る",
+        PrefixAction.FocusUp => "上のペインへ移る",
+        PrefixAction.FocusDown => "下のペインへ移る",
+        PrefixAction.SwapLeft => "左のペインと入れ替える",
+        PrefixAction.SwapRight => "右のペインと入れ替える",
+        PrefixAction.SwapUp => "上のペインと入れ替える",
+        PrefixAction.SwapDown => "下のペインと入れ替える",
+        PrefixAction.Zoom => "ペインを大きくする / 戻す",
+        PrefixAction.NextLayout => "並べ方を切り替える",
+        PrefixAction.Launcher => "ランチャーを開く",
+        PrefixAction.Viewer => "マクロのビューワーを開く",
+        PrefixAction.EditMacro => "マクロを編集する",
+        PrefixAction.TabMoveLeft => "タブを左へ動かす",
+        PrefixAction.TabMoveRight => "タブを右へ動かす",
+        PrefixAction.ShowNumbers => "ペインの番号を出す",
+        PrefixAction.FindWindow => "ウィンドウを探す",
+        PrefixAction.Memo => "メモのタブを作る",
+        PrefixAction.EmptyTab => "空のタブを作る",
+        PrefixAction.Detach => "別ウィンドウへ切り離す / 戻す",
+        PrefixAction.ToNewTab => "ペインを新しいタブへ移す",
+        PrefixAction.Colors => "色を変える",
+        PrefixAction.TeraTermMenu => "Tera Term のメニューを出す",
+        PrefixAction.Close => "ペインを閉じる",
+        PrefixAction.Cancel => "トリガーをやめる",
+        >= PrefixAction.Tab1 and <= PrefixAction.Tab9 => $"{action - PrefixAction.Tab1 + 1} 番目のタブへ",
+        _ => action.ToString(),
+    };
+
+    /// <summary>設定画面で変えられる操作(並びは画面の順)。</summary>
+    public static IReadOnlyList<PrefixAction> Editable { get; } =
+        Enum.GetValues<PrefixAction>().Where(a => a != PrefixAction.None).ToArray();
 }
