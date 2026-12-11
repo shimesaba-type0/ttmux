@@ -9,6 +9,7 @@ internal sealed class SettingsForm : Form
     private readonly AppSettings _settings;
     private readonly TextBox _teraTerm = new() { Width = 360 };
     private readonly TextBox _macroFolder = new() { Width = 360 };
+    private readonly TextBox _ini = new() { Width = 360, PlaceholderText = "空なら自動で探す" };
     private readonly TextBox _editor = new() { Width = 360 };
     private readonly ComboBox _triggerKey = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120 };
     private readonly NumericUpDown _interval = new() { Minimum = 150, Maximum = 2000, Increment = 50, Width = 80 };
@@ -30,13 +31,14 @@ internal sealed class SettingsForm : Form
 
         var grid = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Fill };
         AddRow(grid, "Tera Term の場所", _teraTerm, Browse(_teraTerm, file: true, "ttermpro.exe|ttermpro.exe|実行ファイル (*.exe)|*.exe"));
+        AddRow(grid, "Tera Term の設定ファイル", _ini, Browse(_ini, file: true, "TERATERM.INI|*.ini|すべてのファイル (*.*)|*.*"));
         AddRow(grid, "マクロのフォルダー", _macroFolder, Browse(_macroFolder, file: false, ""));
         AddRow(grid, "マクロ編集に使うエディタ", _editor, Browse(_editor, file: true, "実行ファイル (*.exe)|*.exe"));
         AddRow(grid, "トリガーキー(2 回押し)", _triggerKey, null);
         AddRow(grid, "2 回押しの間隔(ミリ秒)", _interval, null);
         var note = new Label
         {
-            Text = "トリガーキーを 1 回だけ押したときは、ふつうに端末へ届きます。\r\n既定のエディタはメモ帳です。",
+            Text = "トリガーキーを 1 回だけ押したときは、ふつうに端末へ届きます。\r\n既定のエディタはメモ帳です。\r\n色を付けるときは、Tera Term の設定ファイルを写して色だけ変えたものを使います(元のファイルは変えません)。",
             AutoSize = true,
             ForeColor = Theme.SubText,
             Margin = new Padding(3, 8, 3, 8),
@@ -60,6 +62,7 @@ internal sealed class SettingsForm : Form
 
         _teraTerm.Text = settings.TeraTermPath;
         _macroFolder.Text = settings.MacroFolder;
+        _ini.Text = settings.TeraTermIniPath;
         _editor.Text = settings.EditorPath;
         var idx = _triggerKey.Items.IndexOf($"Ctrl+{settings.TriggerKey}");
         _triggerKey.SelectedIndex = idx >= 0 ? idx : 0;
@@ -72,6 +75,7 @@ internal sealed class SettingsForm : Form
     {
         _settings.TeraTermPath = _teraTerm.Text.Trim().Trim('"');
         _settings.MacroFolder = _macroFolder.Text.Trim().Trim('"');
+        _settings.TeraTermIniPath = _ini.Text.Trim().Trim('"');
         _settings.EditorPath = _editor.Text.Trim().Trim('"');
         _settings.TriggerKey = ((string)_triggerKey.SelectedItem!).Replace("Ctrl+", "");
         _settings.TriggerIntervalMs = (int)_interval.Value;
