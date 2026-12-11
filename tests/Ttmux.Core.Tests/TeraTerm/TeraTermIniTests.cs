@@ -77,4 +77,12 @@ public class TeraTermIniTests
         Assert.Equal("#2F6FB8", HostColors.GroupColor("データセンター", HostsFile.Sample())!.Value.ToString());
         Assert.Null(HostColors.GroupColor("なし", HostsFile.Sample()));
     }
+
+    [Fact]
+    public void 項目を読む()
+    {
+        var ini = "[Other]\r\nLogDefaultPath=x\r\n[Tera Term]\r\nLogDefaultPath = C:\\logs \r\nVTColor=1,2,3,4,5,6\r\n";
+        Assert.Equal("C:\\logs", TeraTermIni.ReadValue(ini, "logdefaultpath"));
+        Assert.Null(TeraTermIni.ReadValue(ini, "LogDefaultName"));
+    }
 }

@@ -15,10 +15,10 @@ internal sealed partial class MainForm
     }
 
     /// <summary>メモのタブを作る(トリガーのあと m)。file を渡すと、保存してあるメモを開く。</summary>
-    internal WorkspaceTab AddMemoTab(string? file = null)
+    internal WorkspaceTab AddMemoTab(string? file = null, string? title = null)
     {
         var number = _tabs.Count(t => t.Memo != null) + 1;
-        var title = file != null && File.Exists(file) ? Path.GetFileNameWithoutExtension(file) : number == 1 ? "メモ" : $"メモ {number}";
+        title ??= file != null && File.Exists(file) ? Path.GetFileNameWithoutExtension(file) : number == 1 ? "メモ" : $"メモ {number}";
         var path = file ?? NewMemoPath();
         var memo = new MemoView(path) { Dock = DockStyle.Fill, Visible = false };
         _paneArea.Controls.Add(memo);
@@ -51,7 +51,7 @@ internal sealed partial class MainForm
         memo.Dispose();
         if (_tabs.Count == 0) AddTab("メイン", Theme.Accent);
         ShowCurrentTab();
-        SetHint(File.Exists(file) ? $"メモは保存してあります: {file}" : "");
+        SetHint(file != null && File.Exists(file) ? $"メモは保存してあります: {file}" : "");
     }
 
     private void SaveMemos()
@@ -69,7 +69,7 @@ internal sealed partial class MainForm
             InitialDirectory = _paths.MemoDir,
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        var open = _tabs.FindIndex(t => t.Memo != null && string.Equals(t.Memo.FilePath, dlg.FileName, StringComparison.OrdinalIgnoreCase));
+        var open = _tabs.FindIndex(t => t.Memo?.FilePath != null && string.Equals(t.Memo.FilePath, dlg.FileName, StringComparison.OrdinalIgnoreCase));
         if (open >= 0) _tabBar.SelectedIndex = open;
         else AddMemoTab(dlg.FileName);
     }
