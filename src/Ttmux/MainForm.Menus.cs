@@ -80,6 +80,8 @@ internal sealed partial class MainForm
             layout.DropDownItems.Add(new ToolStripMenuItem(LayoutState.DisplayName(k), null, (_, _) => SetLayout(k)) { Checked = tab.Layout.Kind == k });
         }
         m.Items.Add(layout);
+        m.Items.Add(Item("番号を出す", PrefixAction.ShowNumbers));
+        m.Items.Add(Item("ウィンドウを探す", PrefixAction.FindWindow));
         AddMorePaneItems(m, pane);
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(Item("閉じる", PrefixAction.Close, () => pane.Host.CloseChild()));

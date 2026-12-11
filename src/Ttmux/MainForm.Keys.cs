@@ -20,6 +20,7 @@ internal sealed partial class MainForm
         {
             OnKeyDown = (key, ctrl, shift, alt) =>
             {
+                if (!_prefix.IsActive && HandleNumberKey(key)) return true;
                 var r = _prefix.KeyDown(key.ToString(), ctrl, shift, alt, _clock.ElapsedMilliseconds);
                 if (r.PrefixChanged || r.Action != PrefixAction.None)
                 {
@@ -92,7 +93,7 @@ internal sealed partial class MainForm
                 break;
         }
         // 操作のあとは、選択中の Tera Term へキーボードを戻す
-        if (action is not (PrefixAction.Launcher or PrefixAction.Close))
+        if (action is not (PrefixAction.Launcher or PrefixAction.Close or PrefixAction.FindWindow or PrefixAction.ShowNumbers))
             CurrentTab?.FocusedPane?.FocusTerminal();
     }
 
