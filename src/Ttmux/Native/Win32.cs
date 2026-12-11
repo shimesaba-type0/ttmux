@@ -45,6 +45,12 @@ internal static class Win32
     public const uint TPM_NONOTIFY = 0x0080;
     public const uint TPM_RIGHTBUTTON = 0x0002;
 
+    public const int EM_GETFIRSTVISIBLELINE = 0x00CE;
+    public const int EM_LINESCROLL = 0x00B6;
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
     [DllImport("user32.dll")]
     public static extern IntPtr GetMenu(IntPtr hWnd);
 
