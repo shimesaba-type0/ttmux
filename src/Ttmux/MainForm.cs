@@ -63,6 +63,7 @@ internal sealed partial class MainForm : Form
 
         _tabBar.SelectedIndexChanged += (_, _) => ShowCurrentTab();
         SetupTabs();
+        SetupSplitters();
         _paneArea.Resize += (_, _) => RelayoutPanes();
         AddTab("メイン", Theme.Accent);
 

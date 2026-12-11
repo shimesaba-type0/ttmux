@@ -34,13 +34,13 @@ public enum SplitAxis
 /// ドラッグできる境界線。Weights のうち Index 番目と Index+1 番目の間にある。
 /// Group は比率の組(列の比率なら "cols"、行なら "rows"、メイン+サブの右側なら "subs")。
 /// </summary>
-public readonly record struct Splitter(SplitAxis Axis, string Group, int Index, Box Bounds, int SpanStart, int SpanLength);
+public readonly record struct PaneSplitter(SplitAxis Axis, string Group, int Index, Box Bounds, int SpanStart, int SpanLength);
 
 /// <summary>レイアウトの計算結果。</summary>
 public sealed class LayoutResult
 {
     public List<Box> Panes { get; } = new();
-    public List<Splitter> Splitters { get; } = new();
+    public List<PaneSplitter> Splitters { get; } = new();
 }
 
 /// <summary>タブごとの並べ方と、境界線を動かしたときの比率。</summary>
@@ -153,7 +153,7 @@ public static class PaneTiler
                     ? new Box(pos, box.Y, gap, box.Height)
                     : new Box(box.X, pos, box.Width, gap);
                 var spanStart = axis == SplitAxis.Vertical ? box.X : box.Y;
-                r.Splitters.Add(new Splitter(axis, group, i, sb, spanStart, total));
+                r.Splitters.Add(new PaneSplitter(axis, group, i, sb, spanStart, total));
                 pos += gap;
             }
         }
