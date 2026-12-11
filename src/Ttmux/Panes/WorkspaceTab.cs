@@ -25,5 +25,8 @@ internal sealed class WorkspaceTab
     /// <summary>最後に並べたときの計算結果。</summary>
     public LayoutResult? LastLayout { get; set; }
 
+    /// <summary>メモのタブなら、その中身。メモのタブにはペインを置かない。</summary>
+    public Ttmux.Memo.MemoView? Memo { get; set; }
+
     public PaneView? FocusedPane => FocusIndex >= 0 && FocusIndex < Panes.Count ? Panes[FocusIndex] : null;
 }

@@ -51,6 +51,11 @@ internal sealed partial class MainForm
     {
         if (index < 0 || index >= _tabs.Count) return;
         var tab = _tabs[index];
+        if (tab.Memo != null)
+        {
+            CloseMemoTab(index);
+            return;
+        }
         var live = tab.Panes.Where(p => p.Host.HasChild).ToList();
         if (live.Count > 0)
         {
@@ -76,7 +81,7 @@ internal sealed partial class MainForm
     internal void MovePaneToTab(PaneView pane, WorkspaceTab target)
     {
         var from = _tabs.FirstOrDefault(t => t.Panes.Contains(pane));
-        if (from == null || from == target) return;
+        if (from == null || from == target || target.Memo != null) return;
         var i = from.Panes.IndexOf(pane);
         from.Panes.RemoveAt(i);
         if (from.FocusIndex >= from.Panes.Count) from.FocusIndex = Math.Max(0, from.Panes.Count - 1);

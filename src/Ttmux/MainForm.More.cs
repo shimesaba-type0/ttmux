@@ -17,6 +17,7 @@ internal sealed partial class MainForm
             case PrefixAction.ToNewTab:
                 if (pane != null) MovePaneToNewTab(pane);
                 return true;
+            case PrefixAction.Memo: AddMemoTab(); return true;
             case PrefixAction.EditMacro: EditMacro(pane); return true;
             case PrefixAction.Viewer: ViewMacro(pane); return true;
             case PrefixAction.Colors:

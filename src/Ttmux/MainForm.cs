@@ -69,6 +69,7 @@ internal sealed partial class MainForm : Form
         SetupSplitters();
         SetupFind();
         SetupSidebar();
+        SetupMemo();
         _paneArea.Resize += (_, _) => RelayoutPanes();
         AddTab("メイン", Theme.Accent);
 
@@ -90,6 +91,7 @@ internal sealed partial class MainForm : Form
     {
         base.OnFormClosing(e);
         if (e.Cancel) return;
+        SaveMemos();
         var panes = _tabs.SelectMany(t => t.Panes).Where(p => p.Host.HasChild).ToList();
         if (panes.Count == 0) return;
         var r = MessageBox.Show(this,
@@ -121,6 +123,7 @@ internal sealed partial class MainForm : Form
         _tool.Items.Add(new ToolStripButton("ランチャー", null, (_, _) => OpenLauncher()) { ToolTipText = "トリガーのあと f" });
         _tool.Items.Add(new ToolStripButton("マクロから開く…", null, (_, _) => OpenMacroFile()) { ToolTipText = "マクロ(.ttl)を選んで Tera Term を開く" });
         _tool.Items.Add(new ToolStripButton("＋ 空のタブ", null, (_, _) => AddEmptyTab()) { ToolTipText = "トリガーのあと c" });
+        _tool.Items.Add(new ToolStripButton("＋ メモ", null, (_, _) => AddMemoTab()) { ToolTipText = "トリガーのあと m" });
         _tool.Items.Add(new ToolStripButton("ホスト一覧を編集", null, (_, _) => EditHostsFile()) { ToolTipText = "hosts.json をエディタで開く" });
         _tool.Items.Add(new ToolStripSeparator());
         _layoutButton.DropDownItems.Clear();
