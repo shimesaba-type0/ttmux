@@ -14,7 +14,7 @@ mux は multiplexer(多重化装置)の略で、tmux(terminal multiplexer)への
 
 ## 動かし方
 
-1. [Actions](https://github.com/shimesaba-type0/ttmux/actions/workflows/build.yml) の最新の成功した実行を開き、成果物 `ttmux-win-x64` をダウンロードする
+1. [リリース](https://github.com/shimesaba-type0/ttmux/releases) から `ttmux-v…-win-x64.zip` をダウンロードして展開する。リリースがまだ無いときや最新の main を試すときは、[Actions](https://github.com/shimesaba-type0/ttmux/actions/workflows/build.yml) の最新の成功した実行を開き、成果物 `ttmux-win-x64` をダウンロードする
 2. 展開した `ttmux.exe` を起動する(.NET を別に入れる必要はありません)
 3. 「設定」で Tera Term(`ttermpro.exe`)の場所と、マクロ(.ttl)のフォルダーを指定する
 
@@ -70,3 +70,13 @@ macro  show-run-all.ttl
 | `tests/Ttmux.Core.Tests` | `Ttmux.Core` のテスト(xUnit) |
 
 ビルドとテストは GitHub Actions(windows-latest)で行います。
+
+## リリースの作り方
+
+`v0.1.0` のような `v` で始まるタグを main に付けて push すると、Actions がビルドとテストをして、`ttmux.exe`・LICENSE・README を入れた zip をリリースに添付します。`v0.2.0-beta.1` のように `-` の付くタグはプレリリースになります。
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+
