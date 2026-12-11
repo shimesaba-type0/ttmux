@@ -38,6 +38,11 @@ internal sealed partial class MainForm
     /// <summary>ペインの見出しの右クリック。</summary>
     private void ShowPaneMenu(PaneView pane, Point screen)
     {
+        if (IsDetached(pane))
+        {
+            ShowDetachedMenu(pane, screen);
+            return;
+        }
         FocusPane(pane, moveKeyboard: false);
         var tab = CurrentTab;
         if (tab == null) return;

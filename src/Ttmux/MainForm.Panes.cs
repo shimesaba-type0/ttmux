@@ -69,6 +69,7 @@ internal sealed partial class MainForm
     private void RemovePane(PaneView pane)
     {
         _closingPanes.Remove(pane);
+        ForgetDetached(pane);
         foreach (var tab in _tabs)
         {
             var i = tab.Panes.IndexOf(pane);
