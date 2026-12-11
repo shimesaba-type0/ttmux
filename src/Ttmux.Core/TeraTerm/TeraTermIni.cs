@@ -81,6 +81,25 @@ public static class TeraTermIni
         return false;
     }
 
+    /// <summary>[Tera Term] の項目を 1 つ読む。無ければ null。</summary>
+    public static string? ReadValue(string iniText, string key)
+    {
+        var inSection = false;
+        foreach (var raw in iniText.Replace("\r\n", "\n").Split('\n'))
+        {
+            var t = raw.Trim();
+            if (t.StartsWith('['))
+            {
+                inSection = t.Equals(Section, StringComparison.OrdinalIgnoreCase);
+                continue;
+            }
+            var eq = t.IndexOf('=');
+            if (inSection && eq > 0 && t[..eq].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+                return t[(eq + 1)..].Trim();
+        }
+        return null;
+    }
+
     /// <summary>色ごとの設定ファイルの名前(同じ色なら同じファイルを使い回す)。</summary>
     public static string ColorFileName(RgbColor fg, RgbColor bg) =>
         $"color-{fg.R:X2}{fg.G:X2}{fg.B:X2}-{bg.R:X2}{bg.G:X2}{bg.B:X2}.ini";

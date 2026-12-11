@@ -24,6 +24,15 @@ internal static class TeraTermMenu
         return true;
     }
 
+    /// <summary>「ファイル › ログ」(ログを始める画面)を開く。見つからなければ false。</summary>
+    public static bool OpenLogStart(WindowHost host)
+    {
+        var id = Find(host.Menu, new[] { "ファイル", "File" }, new[] { "ログ", "Log" });
+        if (id == 0 || !host.HasChild) return false;
+        Send(host, id);
+        return true;
+    }
+
     private static void Send(WindowHost host, uint id)
     {
         Win32.FocusForeignWindow(host.Child);

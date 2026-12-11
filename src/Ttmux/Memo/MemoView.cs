@@ -1,4 +1,5 @@
 using System.Text;
+using Ttmux.Core.Logs;
 using Ttmux.Core.Macro;
 using Ttmux.Core.Memo;
 using Ttmux.Native;
@@ -40,10 +41,16 @@ internal sealed class MemoView : UserControl
     private int[] _shown = Array.Empty<int>();
     private bool _paused;
     private bool _dirty;
+    private readonly LogFollower? _follow;
+    private readonly System.Windows.Forms.Timer? _followTimer;
 
-    public MemoView(string filePath)
+    /// <summary>
+    /// filePath にメモを保存する。follow を渡すと、そのログを読み取り専用で追い続ける(保存はしない、元のログも変えない)。
+    /// </summary>
+    public MemoView(string? filePath, LogFollower? follow = null)
     {
         FilePath = filePath;
+        _follow = follow;
         BackColor = Theme.Back;
         Font = Theme.UiFont();
 
@@ -98,11 +105,71 @@ internal sealed class MemoView : UserControl
         _map.LineClicked += GoToLine;
         _map.IsActive = s => s < _stages.Count && _result != null && s < _result.Errors.Count && _result.Errors[s] == null && _stages[s].Stage.Text.Length > 0;
 
-        LoadFile();
+        if (_follow != null)
+        {
+            _edit.ReadOnly = true;
+            _edit.BackColor = Color.White;
+            _followTimer = new System.Windows.Forms.Timer { Interval = 1000 };
+            _followTimer.Tick += (_, _) => ReadLog();
+            ReadLog();
+            _followTimer.Start();
+        }
+        else
+        {
+            LoadFile();
+        }
     }
 
-    /// <summary>保存先のファイル。</summary>
-    public string FilePath { get; }
+    /// <summary>保存先のファイル。ログを追っているときは null。</summary>
+    public string? FilePath { get; }
+
+    /// <summary>追っているログ(あれば)。</summary>
+    public string? FollowingLog => _follow?.Path;
+
+    private bool _followError;
+
+    private void ReadLog()
+    {
+        string text;
+        try
+        {
+            text = LogText.Clean(_follow!.ReadNew());
+            _followError = false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (!_followError) _note.Text = $"ログを読めません: {ex.Message}";
+            _note.Visible = _followError = true;
+            return;
+        }
+        if (text.Length == 0) return;
+        var box = _view.Visible ? _view : _edit;
+        var atEnd = IsAtEnd(box);
+        var first = FirstVisible(_edit);
+        var (selStart, selLength) = (_edit.SelectionStart, _edit.SelectionLength);
+        _edit.AppendText(text);
+        if (atEnd)
+        {
+            _stickToEnd = true;
+            if (_edit.Visible) _edit.ScrollToCaret();
+        }
+        else
+        {
+            // 上のほうを読んでいるときは、その場所のままにする
+            _edit.Select(selStart, selLength);
+            ScrollTo(_edit, first);
+        }
+    }
+
+    private bool _stickToEnd;
+
+    private static bool IsAtEnd(RichTextBox box)
+    {
+        if (!box.IsHandleCreated || box.TextLength == 0) return true;
+        var rows = Math.Max(1, box.ClientSize.Height / Math.Max(1, box.Font.Height));
+        var last = box.GetLineFromCharIndex(box.TextLength);
+        return FirstVisible(box) + rows >= last;
+    }
 
     /// <summary>キーボードを打てる場所へフォーカスを移す。</summary>
     public void FocusEditor()
@@ -121,7 +188,7 @@ internal sealed class MemoView : UserControl
     public void Save()
     {
         _saveTimer.Stop();
-        if (!_dirty) return;
+        if (!_dirty || FilePath == null) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
@@ -218,9 +285,14 @@ internal sealed class MemoView : UserControl
         var filtering = _result.ActiveStages > 0 && !_paused;
         _onlyHits.Enabled = filtering;
         _editToggle.Visible = _result.ActiveStages > 0;
-        _editToggle.Text = _paused ? "絞り込みに戻す" : "編集する";
-        _note.Visible = filtering;
-        _note.Text = "絞り込み中は読み取り専用です。書き直すときは「編集する」。";
+        _editToggle.Text = _paused ? "絞り込みに戻す" : _follow != null ? "絞り込みを外す" : "編集する";
+        if (!_followError)
+        {
+            _note.Visible = filtering || _follow != null;
+            _note.Text = _follow != null
+                ? $"ログを読み取り専用で追っています: {_follow.Path}(元のファイルは変えません)"
+                : "絞り込み中は読み取り専用です。書き直すときは「編集する」。";
+        }
         _count.Text = _result.ActiveStages > 0 ? $"{_result.PassedCount} / {_lines.Length} 行" : $"{_lines.Length} 行";
 
         _map.SetData(_lines.Length, _result, _stages.Select(c => c.StageColor).ToList());
@@ -234,14 +306,17 @@ internal sealed class MemoView : UserControl
             _view.Rtf = BuildRtf();
             _view.Visible = true;
             _edit.Visible = false;
-            ScrollTo(_view, Math.Max(0, Array.FindIndex(_shown, l => l >= keepOriginal)));
+            if (_stickToEnd) ScrollTo(_view, Math.Max(0, _shown.Length - 1));
+            else ScrollTo(_view, Math.Max(0, Array.FindIndex(_shown, l => l >= keepOriginal)));
         }
         else
         {
             _shown = Array.Empty<int>();
             _edit.Visible = true;
             _view.Visible = false;
+            if (_stickToEnd) _edit.ScrollToCaret();
         }
+        _stickToEnd = false;
         UpdateMapView();
     }
 
@@ -378,6 +453,7 @@ internal sealed class MemoView : UserControl
         if (disposing)
         {
             Save();
+            _followTimer?.Dispose();
             _saveTimer.Dispose();
             _filterTimer.Dispose();
         }
