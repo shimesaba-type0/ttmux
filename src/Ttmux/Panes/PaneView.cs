@@ -8,6 +8,8 @@ internal sealed class PaneView : Control
 {
     private const int HeaderHeight = 22;
     private readonly WindowHost _host = new();
+    private readonly PaneMenuBar _menuBar;
+    private bool _showMenuBar = true;
     private readonly Label _message = new()
     {
         Dock = DockStyle.Fill,
@@ -26,8 +28,11 @@ internal sealed class PaneView : Control
         PaneName = name;
         Font = Theme.UiFont(9f);
         BackColor = Theme.Panel;
+        _menuBar = new PaneMenuBar(_host) { Visible = false };
         Controls.Add(_host);
+        Controls.Add(_menuBar);
         Controls.Add(_message);
+        _menuBar.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.Visible = false;
         _host.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
@@ -60,6 +65,17 @@ internal sealed class PaneView : Control
     public Process? Process { get; private set; }
 
     public WindowHost Host => _host;
+
+    /// <summary>Tera Term のメニューバーをペインの中に出すか。</summary>
+    public bool ShowMenuBar
+    {
+        get => _showMenuBar;
+        set
+        {
+            _showMenuBar = value;
+            LayoutChildren();
+        }
+    }
 
     public int Number
     {
@@ -122,6 +138,7 @@ internal sealed class PaneView : Control
         HideMessage();
         _host.Attach(hwnd);
         LayoutChildren();
+        _menuBar.Rebuild();
     }
 
     public void FocusTerminal() => _host.FocusChild();
@@ -142,9 +159,17 @@ internal sealed class PaneView : Control
     {
         var hh = LogicalToDeviceUnits(HeaderHeight);
         var border = _focused ? 2 : 1;
-        var r = new Rectangle(border, hh, Math.Max(1, Width - border * 2), Math.Max(1, Height - hh - border));
-        _host.Bounds = r;
-        _message.Bounds = r;
+        var inner = Math.Max(1, Width - border * 2);
+        var bar = _showMenuBar && _menuBar.HasMenu ? LogicalToDeviceUnits(PaneMenuBar.BarHeight) : 0;
+        if (bar > 0)
+        {
+            var mb = new Rectangle(border, hh, inner, bar);
+            if (_menuBar.Bounds != mb) _menuBar.Bounds = mb;
+        }
+        if (_menuBar.Visible != bar > 0) _menuBar.Visible = bar > 0;
+        var r = new Rectangle(border, hh + bar, inner, Math.Max(1, Height - hh - bar - border));
+        if (_host.Bounds != r) _host.Bounds = r;
+        _message.Bounds = new Rectangle(border, hh, inner, Math.Max(1, Height - hh - border));
     }
 
     protected override void OnMouseDown(MouseEventArgs e)

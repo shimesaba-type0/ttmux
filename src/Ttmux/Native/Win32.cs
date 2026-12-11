@@ -44,6 +44,12 @@ internal static class Win32
     public const uint TPM_RETURNCMD = 0x0100;
     public const uint TPM_NONOTIFY = 0x0080;
     public const uint TPM_RIGHTBUTTON = 0x0002;
+    public const uint TPM_LEFTBUTTON = 0x0000;
+    public const int WM_INITMENUPOPUP = 0x0117;
+    public const uint SMTO_ABORTIFHUNG = 0x0002;
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr SendMessageTimeout(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out IntPtr result);
 
     public const int EM_GETFIRSTVISIBLELINE = 0x00CE;
     public const int EM_LINESCROLL = 0x00B6;

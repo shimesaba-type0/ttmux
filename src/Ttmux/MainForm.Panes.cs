@@ -48,7 +48,7 @@ internal sealed partial class MainForm
             return null;
         }
 
-        var pane = new PaneView(name) { HeaderColor = headerColor, MacroPath = macroPath };
+        var pane = new PaneView(name) { HeaderColor = headerColor, MacroPath = macroPath, ShowMenuBar = _settings.ShowTeraTermMenuBar };
         pane.Activated += (_, _) => FocusPane(pane);
         pane.Exited += (_, _) => RemovePane(pane);
         pane.ContextRequested += ShowPaneMenu;

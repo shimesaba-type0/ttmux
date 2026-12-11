@@ -151,6 +151,7 @@ internal sealed partial class MainForm : Form
         JsonStore.Save(_paths.SettingsFile, _settings);
         RebuildPrefixMachine();
         RefreshSidebar();
+        ApplyMenuBarSetting();
         SetHint("設定を保存しました。");
     }
 
