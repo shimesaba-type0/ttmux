@@ -29,10 +29,10 @@ public class KeyMapEditTests
     public void Overrides_round_trip_through_KeyMap()
     {
         var edited = Current(new KeyMap());
-        edited[PrefixAction.Zoom] = new[] { "O" };
+        edited[PrefixAction.Zoom] = new[] { "J" };
         edited[PrefixAction.Colors] = Array.Empty<string>();
         var map = new KeyMap(KeyMap.ToOverrides(edited));
-        Assert.Equal(PrefixAction.Zoom, map.Resolve("O", false));
+        Assert.Equal(PrefixAction.Zoom, map.Resolve("J", false));
         Assert.Equal(PrefixAction.None, map.Resolve("Z", false));
         Assert.Equal(PrefixAction.None, map.Resolve("K", false));
         Assert.Empty(map.ChordsOf(PrefixAction.Colors));

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Ttmux.Core.Layout;
 using Ttmux.Ui;
 
 namespace Ttmux.Panes;
@@ -7,6 +8,10 @@ namespace Ttmux.Panes;
 internal sealed class PaneView : Control
 {
     private const int HeaderHeight = 22;
+    /// <summary>浮かせたときの、つかんで大きさを変えられる縁の太さ。</summary>
+    private const int FloatGripWidth = 5;
+    public const int MinFloatWidth = 200;
+    public const int MinFloatHeight = 120;
     private readonly WindowHost _host = new();
     private readonly PaneMenuBar _menuBar;
     private bool _showMenuBar = true;
@@ -21,6 +26,10 @@ internal sealed class PaneView : Control
     private bool _flashOn;
     private System.Windows.Forms.Timer? _flashTimer;
     private int _number;
+    private bool _floating;
+    private FloatGrip _dragGrip;
+    private Point _dragStartScreen;
+    private Box _dragStartBox;
 
     public PaneView(string name)
     {
@@ -76,6 +85,29 @@ internal sealed class PaneView : Control
             LayoutChildren();
         }
     }
+
+    /// <summary>タイルから外して浮かせているか。浮かせていると、見出しで動かし、縁で大きさを変えられる。</summary>
+    public bool IsFloating
+    {
+        get => _floating;
+        set
+        {
+            if (_floating == value) return;
+            _floating = value;
+            if (!value) EndFloatDrag();
+            LayoutChildren();
+            Invalidate();
+        }
+    }
+
+    /// <summary>浮かせているときの位置と大きさ(親の座標)。最大化から戻すときなどに使う。</summary>
+    public Rectangle FloatBounds { get; set; }
+
+    /// <summary>浮かせたペインどうしの前後。大きいほど前。</summary>
+    public long FloatOrder { get; set; }
+
+    /// <summary>浮かせたペインを動かした・大きさを変えたあと。</summary>
+    public event EventHandler? FloatMoved;
 
     public int Number
     {
@@ -158,7 +190,7 @@ internal sealed class PaneView : Control
     private void LayoutChildren()
     {
         var hh = LogicalToDeviceUnits(HeaderHeight);
-        var border = _focused ? 2 : 1;
+        var border = Border;
         var inner = Math.Max(1, Width - border * 2);
         var bar = _showMenuBar && _menuBar.HasMenu ? LogicalToDeviceUnits(PaneMenuBar.BarHeight) : 0;
         if (bar > 0)
@@ -172,17 +204,83 @@ internal sealed class PaneView : Control
         _message.Bounds = new Rectangle(border, hh, inner, Math.Max(1, Height - hh - border));
     }
 
+    /// <summary>枠の太さ。浮かせているときは、つかみやすいように太くする。</summary>
+    private int Border => _floating ? LogicalToDeviceUnits(FloatGripWidth) : _focused ? 2 : 1;
+
+    private FloatGrip HitFloat(Point p) => _floating
+        ? FloatGeometry.HitTest(Width, Height, p.X, p.Y, LogicalToDeviceUnits(FloatGripWidth), LogicalToDeviceUnits(HeaderHeight))
+        : FloatGrip.None;
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
         Activated?.Invoke(this, EventArgs.Empty);
+        if (e.Button != MouseButtons.Left || Parent == null) return;
+        var grip = HitFloat(e.Location);
+        if (grip == FloatGrip.None) return;
+        _dragGrip = grip;
+        _dragStartScreen = Cursor.Position;
+        _dragStartBox = new Box(Left, Top, Width, Height);
+        Capture = true;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_dragGrip != FloatGrip.None && Parent != null)
+        {
+            var now = Cursor.Position;
+            var area = Parent.ClientRectangle;
+            var b = FloatGeometry.Drag(_dragStartBox, _dragGrip, now.X - _dragStartScreen.X, now.Y - _dragStartScreen.Y,
+                new Box(area.X, area.Y, area.Width, area.Height), LogicalToDeviceUnits(MinFloatWidth), LogicalToDeviceUnits(MinFloatHeight));
+            var r = new Rectangle(b.X, b.Y, b.Width, b.Height);
+            if (Bounds != r) Bounds = r;
+            return;
+        }
+        Cursor = CursorFor(HitFloat(e.Location));
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        if (_dragGrip != FloatGrip.None)
+        {
+            EndFloatDrag();
+            return;
+        }
         if (e.Button == MouseButtons.Right) ContextRequested?.Invoke(this, PointToScreen(e.Location));
     }
+
+    protected override void OnMouseCaptureChanged(EventArgs e)
+    {
+        base.OnMouseCaptureChanged(e);
+        EndFloatDrag();
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_dragGrip == FloatGrip.None) Cursor = Cursors.Default;
+    }
+
+    private void EndFloatDrag()
+    {
+        if (_dragGrip == FloatGrip.None) return;
+        _dragGrip = FloatGrip.None;
+        Capture = false;
+        if (_floating) FloatBounds = Bounds;
+        FloatMoved?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static Cursor CursorFor(FloatGrip g) => g switch
+    {
+        FloatGrip.Move => Cursors.SizeAll,
+        FloatGrip.Left or FloatGrip.Right => Cursors.SizeWE,
+        FloatGrip.Top or FloatGrip.Bottom => Cursors.SizeNS,
+        FloatGrip.Left | FloatGrip.Top or FloatGrip.Right | FloatGrip.Bottom => Cursors.SizeNWSE,
+        FloatGrip.Right | FloatGrip.Top or FloatGrip.Left | FloatGrip.Bottom => Cursors.SizeNESW,
+        _ => Cursors.Default,
+    };
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -193,7 +291,7 @@ internal sealed class PaneView : Control
             g.FillRectangle(head, 0, 0, Width, hh);
         using (var bar = new SolidBrush(HeaderColor))
             g.FillRectangle(bar, 0, 0, LogicalToDeviceUnits(4), hh);
-        var label = $"#{_number}  {PaneName}";
+        var label = _floating ? $"#{_number}  {PaneName}   ・浮かせ中" : $"#{_number}  {PaneName}";
         using var bold = new Font(Font, _focused ? FontStyle.Bold : FontStyle.Regular);
         TextRenderer.DrawText(g, label, bold, new Rectangle(LogicalToDeviceUnits(10), 0, Width - LogicalToDeviceUnits(14), hh),
             _focused ? Theme.Text : Theme.SubText, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);

@@ -24,6 +24,15 @@ internal sealed partial class MainForm
             case PrefixAction.Colors:
                 if (pane != null) OpenColorPanel(pane);
                 return true;
+            case PrefixAction.Float:
+                if (pane != null) ToggleFloat(pane);
+                return true;
+            case PrefixAction.BringForward:
+                if (pane != null) MoveFloatOrder(pane, 1);
+                return true;
+            case PrefixAction.SendBackward:
+                if (pane != null) MoveFloatOrder(pane, -1);
+                return true;
             case PrefixAction.TeraTermMenu:
                 if (pane != null) ShowTeraTermMenu(pane, pane.PointToScreen(new Point(8, 8)));
                 return true;
