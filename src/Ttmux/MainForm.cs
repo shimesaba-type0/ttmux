@@ -114,6 +114,7 @@ internal sealed partial class MainForm : Form
         _tool.Items.Add(new ToolStripButton("ランチャー", null, (_, _) => OpenLauncher()) { ToolTipText = "トリガーのあと f" });
         _tool.Items.Add(new ToolStripButton("マクロから開く…", null, (_, _) => OpenMacroFile()) { ToolTipText = "マクロ(.ttl)を選んで Tera Term を開く" });
         _tool.Items.Add(new ToolStripButton("＋ 空のタブ", null, (_, _) => AddEmptyTab()) { ToolTipText = "トリガーのあと c" });
+        _tool.Items.Add(new ToolStripButton("ホスト一覧を編集", null, (_, _) => EditHostsFile()) { ToolTipText = "hosts.json をエディタで開く" });
         _tool.Items.Add(new ToolStripSeparator());
         _layoutButton.DropDownItems.Clear();
         foreach (var kind in Enum.GetValues<LayoutKind>())
@@ -127,11 +128,6 @@ internal sealed partial class MainForm : Form
         _zoomButton.Click += (_, _) => ToggleZoom();
         _tool.Items.Add(new ToolStripSeparator());
         _tool.Items.Add(new ToolStripButton("設定", null, (_, _) => OpenSettings()) { Alignment = ToolStripItemAlignment.Right });
-    }
-
-    private void OpenLauncher()
-    {
-        SetHint("ランチャーはこのあと実装します。");
     }
 
     private void AddEmptyTab() => AddTab("新しいタブ", Theme.Neutral);
