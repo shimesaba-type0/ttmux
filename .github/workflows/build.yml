@@ -19,6 +19,15 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: 版を読む
+        id: ver
+        shell: pwsh
+        run: |
+          # zip の名前に入れるバージョン。Directory.Build.props の Version を使う(コミットハッシュは入れない)
+          $ver = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if (-not $ver) { Write-Error "Directory.Build.props に Version がありません"; exit 1 }
+          "version=$ver" >> $env:GITHUB_OUTPUT
+
       - name: 復元
         run: dotnet restore ttmux.sln
 
@@ -37,7 +46,8 @@ jobs:
       - name: 成果物にする
         uses: actions/upload-artifact@v4
         with:
-          name: ttmux-win-x64
+          # ダウンロードすると ttmux-<バージョン>-win-x64.zip になる
+          name: ttmux-${{ steps.ver.outputs.version }}-win-x64
           path: |
             publish/ttmux.exe
             LICENSE

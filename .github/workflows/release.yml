@@ -45,7 +45,7 @@ jobs:
       - name: zip にする
         shell: pwsh
         run: |
-          $dir = "ttmux-${{ steps.ver.outputs.tag }}-win-x64"
+          $dir = "ttmux-${{ steps.ver.outputs.version }}-win-x64"
           New-Item -ItemType Directory $dir | Out-Null
           Copy-Item publish/ttmux.exe, LICENSE, README.md $dir
           Compress-Archive -Path $dir -DestinationPath "$dir.zip"
