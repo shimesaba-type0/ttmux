@@ -51,7 +51,6 @@ internal sealed partial class MainForm : Form
         _status.Items.Add(_triggerLabel);
         _status.Items.Add(_hintLabel);
 
-        _sidebar.Controls.Add(new Label { Text = "ホスト", Dock = DockStyle.Top, Height = 24, ForeColor = Theme.SubText, Padding = new Padding(6, 6, 0, 0) });
         _split.Panel1.Controls.Add(_sidebar);
         _split.Panel2.Controls.Add(_paneArea);
         _paneArea.Controls.Add(_emptyLabel);
@@ -69,6 +68,7 @@ internal sealed partial class MainForm : Form
         SetupTabs();
         SetupSplitters();
         SetupFind();
+        SetupSidebar();
         _paneArea.Resize += (_, _) => RelayoutPanes();
         AddTab("メイン", Theme.Accent);
 
@@ -147,6 +147,7 @@ internal sealed partial class MainForm : Form
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         JsonStore.Save(_paths.SettingsFile, _settings);
         RebuildPrefixMachine();
+        RefreshSidebar();
         SetHint("設定を保存しました。");
     }
 

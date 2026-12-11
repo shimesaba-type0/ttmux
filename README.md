@@ -20,6 +20,30 @@ mux は multiplexer(多重化装置)の略で、tmux(terminal multiplexer)への
 
 設定は `%APPDATA%\ttmux\settings.json` に保存されます。
 
+## ホスト一覧(hosts.json)
+
+「ホスト一覧を編集」を押すと `%APPDATA%\ttmux\hosts.json` の見本ができ、エディタで開きます。保存すると左のホスト一覧にすぐ出ます。
+
+```jsonc
+{
+  "groups": [
+    { "name": "データセンター", "color": "#2F6FB8", "subs": ["Web", "DB"] }
+  ],
+  "environments": [
+    { "name": "本番", "fg": "#FFFFFF", "bg": "#3A1010" }
+  ],
+  "hosts": [
+    { "name": "web01-prod", "macro": "web01.ttl", "group": "データセンター", "sub": "Web", "env": "本番", "tags": ["nginx"] }
+  ]
+}
+```
+
+- `group` / `sub`: 2 段までのグループ。グループの色はペインの見出しの色になる
+- `env`: 本番・検証・開発など。環境の文字色・背景色で Tera Term を開く(ホストに `fg` / `bg` を書けばそちらが優先)
+- `tags`: ランチャーで `#タグ` と打つと絞り込める
+
+色は、Tera Term の設定ファイル(TERATERM.INI)を写して色だけ変えたものを `/F` で渡しています。元の設定ファイルは書き換えません。
+
 ## 構成
 
 | 場所 | 中身 |

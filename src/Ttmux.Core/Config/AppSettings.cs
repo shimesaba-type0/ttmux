@@ -6,6 +6,9 @@ public sealed class AppSettings
     /// <summary>Tera Term 本体(ttermpro.exe)の場所。</summary>
     public string TeraTermPath { get; set; } = "";
 
+    /// <summary>色を付けるときに元にする Tera Term の設定ファイル。空なら自動で探す。</summary>
+    public string TeraTermIniPath { get; set; } = "";
+
     /// <summary>マクロ(.ttl)を置いているフォルダー。ランチャーの候補になる。</summary>
     public string MacroFolder { get; set; } = "";
 
@@ -29,6 +32,7 @@ public sealed class AppSettings
         TriggerIntervalMs = Math.Clamp(TriggerIntervalMs, 150, 2000);
         TeraTermPath ??= "";
         MacroFolder ??= "";
+        TeraTermIniPath ??= "";
         KeyBindings ??= new();
     }
 
