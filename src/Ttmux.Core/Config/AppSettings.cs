@@ -18,6 +18,9 @@ public sealed class AppSettings
     /// <summary>トリガーの 2 回押しとみなす間隔(ミリ秒)。</summary>
     public int TriggerIntervalMs { get; set; } = 500;
 
+    /// <summary>トリガーのあとのキーの上書き(操作名 → キー)。書いていない操作は既定のまま。</summary>
+    public Dictionary<string, string> KeyBindings { get; set; } = new();
+
     /// <summary>設定値を許される範囲に収める。</summary>
     public void Normalize()
     {
@@ -26,6 +29,7 @@ public sealed class AppSettings
         TriggerIntervalMs = Math.Clamp(TriggerIntervalMs, 150, 2000);
         TeraTermPath ??= "";
         MacroFolder ??= "";
+        KeyBindings ??= new();
     }
 
     /// <summary>Tera Term がよく入っている場所の候補。</summary>

@@ -21,6 +21,7 @@ internal sealed partial class MainForm : Form
     private readonly ToolStripStatusLabel _triggerLabel = new();
     private readonly ToolStripStatusLabel _hintLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly List<WorkspaceTab> _tabs = new();
+    private readonly ToolStripButton _prefixButton = new("トリガー") { ToolTipText = "マウスでトリガー待ちにする(キーなら Ctrl+G を 2 回)" };
     private readonly ToolStripDropDownButton _layoutButton = new("並べ方");
     private readonly ToolStripButton _zoomButton = new("一時最大化") { CheckOnClick = false, ToolTipText = "トリガーのあと z" };
     private FocusWatcher? _focusWatcher;
@@ -46,6 +47,7 @@ internal sealed partial class MainForm : Form
         KeyPreview = true;
 
         BuildToolbar();
+        _paneArea.TabStop = true;
         _status.Items.Add(_triggerLabel);
         _status.Items.Add(_hintLabel);
 
@@ -63,7 +65,6 @@ internal sealed partial class MainForm : Form
         _paneArea.Resize += (_, _) => RelayoutPanes();
         AddTab("メイン", Theme.Accent);
 
-        UpdateTriggerLabel();
         SetHint("");
     }
 
@@ -73,6 +74,7 @@ internal sealed partial class MainForm : Form
         _split.SplitterDistance = LogicalToDeviceUnits(220);
         if (string.IsNullOrEmpty(_settings.TeraTermPath) || !File.Exists(_settings.TeraTermPath))
             SetHint("Tera Term の場所が見つかりません。設定で ttermpro.exe を指定してください。");
+        SetupKeys();
         _focusWatcher = new FocusWatcher();
         _focusWatcher.FocusChanged += OnForeignFocus;
     }
@@ -101,11 +103,14 @@ internal sealed partial class MainForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _focusWatcher?.Dispose();
+        TeardownKeys();
         base.OnFormClosed(e);
     }
 
     private void BuildToolbar()
     {
+        _prefixButton.Click += (_, _) => TogglePrefixByMouse();
+        _tool.Items.Add(_prefixButton);
         _tool.Items.Add(new ToolStripButton("ランチャー", null, (_, _) => OpenLauncher()) { ToolTipText = "トリガーのあと f" });
         _tool.Items.Add(new ToolStripButton("マクロから開く…", null, (_, _) => OpenMacroFile()) { ToolTipText = "マクロ(.ttl)を選んで Tera Term を開く" });
         _tool.Items.Add(new ToolStripButton("＋ 空のタブ", null, (_, _) => AddEmptyTab()) { ToolTipText = "トリガーのあと c" });
@@ -136,13 +141,8 @@ internal sealed partial class MainForm : Form
         using var dlg = new SettingsForm(_settings);
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         JsonStore.Save(_paths.SettingsFile, _settings);
-        UpdateTriggerLabel();
+        RebuildPrefixMachine();
         SetHint("設定を保存しました。");
-    }
-
-    private void UpdateTriggerLabel()
-    {
-        _triggerLabel.Text = $"トリガー: Ctrl+{_settings.TriggerKey} を 2 回";
     }
 
     private void UpdateLayoutButtons()
