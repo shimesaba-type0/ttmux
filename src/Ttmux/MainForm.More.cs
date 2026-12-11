@@ -17,6 +17,12 @@ internal sealed partial class MainForm
             case PrefixAction.ToNewTab:
                 if (pane != null) MovePaneToNewTab(pane);
                 return true;
+            case PrefixAction.Colors:
+                if (pane != null) OpenColorPanel(pane);
+                return true;
+            case PrefixAction.TeraTermMenu:
+                if (pane != null) ShowTeraTermMenu(pane, pane.PointToScreen(new Point(8, 8)));
+                return true;
         }
         return false;
     }

@@ -20,6 +20,11 @@ internal sealed class WindowHost : Panel
 
     public IntPtr Child => _child;
 
+    /// <summary>
+    /// 入れる前の Tera Term のメニュー。子ウィンドウにするとメニューバーが消えるので、ここに取っておいて右クリックから出す。
+    /// </summary>
+    public IntPtr Menu { get; private set; }
+
     public bool HasChild => _child != IntPtr.Zero && Win32.IsWindow(_child);
 
     /// <summary>ウィンドウを入れる。</summary>
@@ -27,6 +32,7 @@ internal sealed class WindowHost : Panel
     {
         if (_child != IntPtr.Zero) Release(restore: true);
         _child = hwnd;
+        Menu = Win32.GetMenu(hwnd);
         _origStyle = Win32.GetStyle(hwnd);
         _origExStyle = Win32.GetExStyle(hwnd);
 
@@ -50,6 +56,7 @@ internal sealed class WindowHost : Panel
     {
         var h = _child;
         _child = IntPtr.Zero;
+        Menu = IntPtr.Zero;
         if (h == IntPtr.Zero || !Win32.IsWindow(h)) return IntPtr.Zero;
         if (restore)
         {

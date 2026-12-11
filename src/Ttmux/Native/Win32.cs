@@ -40,6 +40,40 @@ internal static class Win32
 
     public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
+    public const uint MF_BYPOSITION = 0x0400;
+    public const uint TPM_RETURNCMD = 0x0100;
+    public const uint TPM_NONOTIFY = 0x0080;
+    public const uint TPM_RIGHTBUTTON = 0x0002;
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetMenu(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    public static extern int GetMenuItemCount(IntPtr hMenu);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetSubMenu(IntPtr hMenu, int nPos);
+
+    [DllImport("user32.dll")]
+    public static extern uint GetMenuItemID(IntPtr hMenu, int nPos);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetMenuString(IntPtr hMenu, uint uIDItem, StringBuilder lpString, int cchMax, uint flags);
+
+    [DllImport("user32.dll")]
+    public static extern int TrackPopupMenuEx(IntPtr hMenu, uint uFlags, int x, int y, IntPtr hwnd, IntPtr lptpm);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsMenu(IntPtr hMenu);
+
+    public static string MenuText(IntPtr menu, int pos)
+    {
+        var sb = new StringBuilder(256);
+        GetMenuString(menu, (uint)pos, sb, sb.Capacity, MF_BYPOSITION);
+        return sb.ToString();
+    }
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
 

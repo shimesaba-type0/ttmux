@@ -51,6 +51,9 @@ internal sealed class PaneView : Control
     /// <summary>見出しの色(グループ色)。</summary>
     public Color HeaderColor { get; set; } = Theme.Neutral;
 
+    /// <summary>Tera Term の文字色と背景色(分かっていれば)。</summary>
+    public Ttmux.Core.TeraTerm.ColorPair? TermColors { get; set; }
+
     /// <summary>このペインを開いたマクロ(あれば)。</summary>
     public string? MacroPath { get; set; }
 

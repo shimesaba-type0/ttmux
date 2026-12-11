@@ -52,10 +52,12 @@ internal sealed partial class MainForm
         }
         if (newTab) tab = AddTab(string.IsNullOrEmpty(item.Group) ? item.Name : item.GroupPath, groupColor);
         var ini = PrepareColorIni(item, hosts);
-        await OpenPaneAsync(item.Name, item.MacroPath, item.Host, item.Args, ini, groupColor, tab);
+        var pane = await OpenPaneAsync(item.Name, item.MacroPath, item.Host, item.Args, ini, groupColor, tab);
+        if (pane != null && ini != null && HostColors.TryResolve(item, hosts, out var fg, out var bg))
+            pane.TermColors = new Core.TeraTerm.ColorPair(fg, bg);
     }
 
-    /// <summary>Tera Term の色を付けるための設定ファイル。#11 で中身を作る。</summary>
+    /// <summary>Tera Term の色を付けるための設定ファイル。色が無ければ null。</summary>
     private partial string? PrepareColorIni(LaunchItem item, HostsFile hosts);
 
     /// <summary>hosts.json をエディタで開く。無ければ見本を作る。</summary>

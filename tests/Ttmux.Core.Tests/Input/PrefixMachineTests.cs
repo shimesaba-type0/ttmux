@@ -95,7 +95,7 @@ public class PrefixMachineTests
     [Fact]
     public void 知らないキーやEscやトリガーは取り消し()
     {
-        foreach (var (key, ctrl) in new[] { ("K", false), ("Escape", false), ("G", true) })
+        foreach (var (key, ctrl) in new[] { ("J", false), ("Escape", false), ("G", true) })
         {
             var m = New();
             Press(m, "G", 0, ctrl: true);
@@ -128,7 +128,8 @@ public class KeyMapTests
         Assert.Equal(PrefixAction.Tab3, k.Resolve("D3", false));
         Assert.Equal(PrefixAction.Tab3, k.Resolve("NumPad3", false));
         Assert.Equal(PrefixAction.TabMoveLeft, k.Resolve("Oemcomma", true));
-        Assert.Equal(PrefixAction.None, k.Resolve("K", false));
+        Assert.Equal(PrefixAction.Colors, k.Resolve("K", false));
+        Assert.Equal(PrefixAction.None, k.Resolve("J", false));
     }
 
     [Fact]
