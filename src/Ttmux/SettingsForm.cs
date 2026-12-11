@@ -13,6 +13,7 @@ internal sealed class SettingsForm : Form
     private readonly TextBox _editor = new() { Width = 360 };
     private readonly ComboBox _triggerKey = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120 };
     private readonly NumericUpDown _interval = new() { Minimum = 150, Maximum = 2000, Increment = 50, Width = 80 };
+    private readonly CheckBox _menuBar = new() { Text = "ペインの中に Tera Term のメニューバーを出す", AutoSize = true };
     private readonly Label _keysNote = new() { AutoSize = true, ForeColor = Theme.SubText, Anchor = AnchorStyles.Left };
     private Dictionary<string, string> _bindings;
 
@@ -45,6 +46,7 @@ internal sealed class SettingsForm : Form
         keysRow.Controls.Add(keysButton);
         keysRow.Controls.Add(_keysNote);
         AddRow(grid, "トリガーのあとのキー", keysRow, null);
+        AddRow(grid, "メニューバー", _menuBar, null);
         UpdateKeysNote();
         var note = new Label
         {
@@ -77,6 +79,7 @@ internal sealed class SettingsForm : Form
         var idx = _triggerKey.Items.IndexOf($"Ctrl+{settings.TriggerKey}");
         _triggerKey.SelectedIndex = idx >= 0 ? idx : 0;
         _interval.Value = Math.Clamp(settings.TriggerIntervalMs, 150, 2000);
+        _menuBar.Checked = settings.ShowTeraTermMenuBar;
 
         ok.Click += (_, _) => Apply();
     }
@@ -90,6 +93,7 @@ internal sealed class SettingsForm : Form
         _settings.TriggerKey = ((string)_triggerKey.SelectedItem!).Replace("Ctrl+", "");
         _settings.TriggerIntervalMs = (int)_interval.Value;
         _settings.KeyBindings = _bindings;
+        _settings.ShowTeraTermMenuBar = _menuBar.Checked;
         _settings.Normalize();
     }
 

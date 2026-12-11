@@ -24,6 +24,9 @@ public sealed class AppSettings
     /// <summary>トリガーのあとのキーの上書き(操作名 → キー)。書いていない操作は既定のまま。</summary>
     public Dictionary<string, string> KeyBindings { get; set; } = new();
 
+    /// <summary>ペインの中に Tera Term のメニューバーを出すか。</summary>
+    public bool ShowTeraTermMenuBar { get; set; } = true;
+
     /// <summary>色見本に並べる「マイ配色」。"#文字色/#背景色" の形。</summary>
     public List<string> MyColors { get; set; } = new();
 

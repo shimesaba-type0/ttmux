@@ -1,3 +1,4 @@
+using Ttmux.Core.Config;
 using Ttmux.Core.Input;
 using Ttmux.Panes;
 
@@ -18,6 +19,24 @@ internal sealed partial class MainForm
         menu.Items.Add(Item("色を変える…", PrefixAction.Colors, () => OpenColorPanel(pane)));
         menu.Items.Add(Item("Tera Term のメニュー", PrefixAction.TeraTermMenu,
             () => { var at = Cursor.Position; BeginInvoke(() => ShowTeraTermMenu(pane, at)); }, enabled: pane.Host.Menu != IntPtr.Zero));
+        menu.Items.Add(new ToolStripMenuItem("Tera Term のメニューバーを出す", null, (_, _) => ToggleMenuBar())
+        {
+            Checked = _settings.ShowTeraTermMenuBar,
+        });
+    }
+
+    /// <summary>すべてのペインで、Tera Term のメニューバーを出す / 隠すを切り替えて保存する。</summary>
+    private void ToggleMenuBar()
+    {
+        _settings.ShowTeraTermMenuBar = !_settings.ShowTeraTermMenuBar;
+        JsonStore.Save(_paths.SettingsFile, _settings);
+        ApplyMenuBarSetting();
+        SetHint(_settings.ShowTeraTermMenuBar ? "Tera Term のメニューバーを出しました。" : "Tera Term のメニューバーを隠しました。右クリックからいつでも出せます。");
+    }
+
+    private void ApplyMenuBarSetting()
+    {
+        foreach (var p in AllPanes()) p.ShowMenuBar = _settings.ShowTeraTermMenuBar;
     }
 
     /// <summary>埋め込むと消える Tera Term のメニューバーの中身を、ポップアップで出す。</summary>
