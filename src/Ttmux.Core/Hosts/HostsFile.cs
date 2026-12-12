@@ -7,6 +7,9 @@ public sealed class HostsFile
     public List<HostEnvironment> Environments { get; set; } = DefaultEnvironments();
     public List<HostEntry> Hosts { get; set; } = new();
 
+    /// <summary>つないだあとの操作を自動化するマクロ。選択中のペインの Tera Term で動かす。</summary>
+    public List<MacroEntry> Macros { get; set; } = new();
+
     public static List<HostEnvironment> DefaultEnvironments() => new()
     {
         new() { Name = "本番", Fg = "#FFFFFF", Bg = "#3A1010" },
@@ -71,4 +74,17 @@ public sealed class HostEntry
 
     /// <summary>このホストだけの背景色(書けば環境の色より優先)。</summary>
     public string? Bg { get; set; }
+}
+
+/// <summary>操作を自動化するマクロ 1 本(show run を流す、ログを取る、など)。接続はしない。</summary>
+public sealed class MacroEntry
+{
+    public string Name { get; set; } = "";
+
+    /// <summary>マクロ(.ttl)。相対パスならマクロのフォルダーからの位置。</summary>
+    public string Macro { get; set; } = "";
+
+    public string? Group { get; set; }
+    public string? Sub { get; set; }
+    public List<string> Tags { get; set; } = new();
 }
