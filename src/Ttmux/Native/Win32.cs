@@ -218,4 +218,21 @@ internal static class Win32
             finally { AttachThreadInput(self, target, false); }
         }
     }
+
+    public const uint PW_RENDERFULLCONTENT = 0x00000002;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+    /// <summary>ウィンドウの中身を、ほかのウィンドウに隠れていても描かせる。</summary>
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint flags);
 }

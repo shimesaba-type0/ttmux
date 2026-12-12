@@ -31,6 +31,7 @@ internal sealed partial class MainForm
         _viewTimer.Tick += (_, _) => SyncViewPanes();
         _viewTimer.Start();
         FormClosed += (_, _) => StopView();
+        OnViewSetup();
     }
 
     private void BuildViewMenu()
@@ -98,7 +99,7 @@ internal sealed partial class MainForm
     {
         if (_viewShare.Contains(pane))
         {
-            QueueViewMessages(_viewShare.Remove(pane));
+            RemoveFromView(pane);
             SetHint($"{pane.PaneName} を view から外しました。");
         }
         else
@@ -120,7 +121,7 @@ internal sealed partial class MainForm
 
     private void RemoveAllFromView()
     {
-        foreach (var p in _viewShare.Panes.ToList()) QueueViewMessages(_viewShare.Remove(p));
+        foreach (var p in _viewShare.Panes.ToList()) RemoveFromView(p);
         UpdateViewMarks();
         SetHint("view に送っていたペインを全部外しました。");
     }
@@ -149,11 +150,17 @@ internal sealed partial class MainForm
         SetHint(m.Pane != null ? $"view で {pane.PaneName} を大きく表示しています。" : "view の大きく表示を戻しました。");
     }
 
+    private void RemoveFromView(PaneView pane)
+    {
+        if (_viewShare.IdOf(pane) is { } id) OnViewPaneRemoving(id);
+        QueueViewMessages(_viewShare.Remove(pane));
+    }
+
     /// <summary>ペインが閉じたら view からも外す。</summary>
     private void ForgetViewPane(PaneView pane)
     {
         if (!_viewShare.Contains(pane)) return;
-        QueueViewMessages(_viewShare.Remove(pane));
+        RemoveFromView(pane);
         UpdateViewMarks();
     }
 
@@ -171,7 +178,6 @@ internal sealed partial class MainForm
             var msgs = _viewShare.Update(p, LookOf(p));
             if (msgs.Count > 0) QueueViewMessages(msgs);
         }
-        OnViewTick();
         UpdateViewStatus();
     }
 
@@ -273,9 +279,14 @@ internal sealed partial class MainForm
         });
     }
 
-    private void QueueView(Func<Task> send)
+    private readonly object _viewQueueLock = new();
+
+    /// <summary>送信を列の最後に積む。どのスレッドから呼んでもよい。積んだ送信が終わると終わる Task を返す。</summary>
+    private Task QueueView(Func<Task> send)
     {
-        _viewQueue = _viewQueue.ContinueWith(async _ =>
+        lock (_viewQueueLock)
+        {
+            _viewQueue = _viewQueue.ContinueWith(async _ =>
         {
             try
             {
@@ -286,6 +297,8 @@ internal sealed partial class MainForm
                 // 切れた view は ViewServer が一覧から外す
             }
         }, TaskScheduler.Default).Unwrap();
+            return _viewQueue;
+        }
     }
 
     /// <summary>メニューの「view ウィンドウを開く」。</summary>
@@ -357,10 +370,11 @@ internal sealed partial class MainForm
     /// <summary>本体が送れる表示の形式(優先順)。</summary>
     private static IReadOnlyList<string> ViewFormatsOffered() => new[] { ViewFormats.Capture1 };
 
-    // 表示の形式や入力の受け付けは、別の issue で足す。
+    // 画面の取り込み(MainForm.ViewCapture.cs)と入力の受け付けで中身を書く。
+    partial void OnViewSetup();
+    partial void OnViewPaneRemoving(string id);
     partial void OnViewPaneAdded(PaneView pane);
     partial void OnViewResumed();
-    partial void OnViewTick();
     partial void OnViewSessionGreeted(ViewSession session);
     partial void OnViewResync(ViewSession session, PaneView pane);
     partial void OnMoreViewMessage(ViewSession session, ViewFrame frame);
