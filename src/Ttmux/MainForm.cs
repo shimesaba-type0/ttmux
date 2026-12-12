@@ -46,6 +46,7 @@ internal sealed partial class MainForm : Form
         MinimumSize = new Size(640, 400);
         KeyPreview = true;
 
+        SetupLock();
         BuildToolbar();
         _paneArea.TabStop = true;
         _status.Items.Add(_triggerLabel);
@@ -86,6 +87,8 @@ internal sealed partial class MainForm : Form
         SetupKeys();
         _focusWatcher = new FocusWatcher();
         _focusWatcher.FocusChanged += OnForeignFocus;
+        StartLock();
+        StartIdleTimer();
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -125,7 +128,13 @@ internal sealed partial class MainForm : Form
         _tool.Items.Add(new ToolStripButton("マクロから開く…", null, (_, _) => OpenMacroFile()) { ToolTipText = "マクロ(.ttl)を選んで Tera Term を開く" });
         _tool.Items.Add(new ToolStripButton("＋ 空のタブ", null, (_, _) => AddEmptyTab()) { ToolTipText = "トリガーのあと c" });
         _tool.Items.Add(new ToolStripButton("＋ メモ", null, (_, _) => AddMemoTab()) { ToolTipText = "トリガーのあと m" });
-        _tool.Items.Add(new ToolStripButton("ホスト一覧を編集", null, (_, _) => EditHostsFile()) { ToolTipText = "hosts.json をエディタで開く" });
+        var register = new ToolStripDropDownButton("登録") { ToolTipText = "ホストやマクロを登録する(左の一覧の ＋ と同じ)" };
+        register.DropDownItems.Add("ホストを登録…", null, (_, _) => OpenEntryForm(Core.Hosts.LaunchKind.Host, null, null, null));
+        register.DropDownItems.Add("マクロを登録…", null, (_, _) => OpenEntryForm(Core.Hosts.LaunchKind.Automation, null, null, null));
+        register.DropDownItems.Add("グループを作る…", null, (_, _) => OpenGroupForm(null));
+        register.DropDownItems.Add(new ToolStripSeparator());
+        register.DropDownItems.Add("hosts.json を直接開く(上級者向け)", null, (_, _) => EditHostsFile());
+        _tool.Items.Add(register);
         _tool.Items.Add(new ToolStripSeparator());
         _layoutButton.DropDownItems.Clear();
         foreach (var kind in Enum.GetValues<LayoutKind>())
@@ -141,6 +150,12 @@ internal sealed partial class MainForm : Form
         _zoomButton.Click += (_, _) => ToggleZoom();
         _tool.Items.Add(new ToolStripSeparator());
         _tool.Items.Add(new ToolStripButton("設定", null, (_, _) => OpenSettings()) { Alignment = ToolStripItemAlignment.Right });
+        var lockButton = new ToolStripDropDownButton("ロック") { Alignment = ToolStripItemAlignment.Right, ToolTipText = "起動時のロック(マスターパスワード / Windows Hello)" };
+        var lockNow = new ToolStripMenuItem("今すぐロックする", null, (_, _) => LockNow());
+        lockButton.DropDownItems.Add(lockNow);
+        lockButton.DropDownItems.Add("ロックの設定…", null, (_, _) => OpenLockSettings());
+        lockButton.DropDownOpening += (_, _) => lockNow.Enabled = _lockFile != null;
+        _tool.Items.Add(lockButton);
     }
 
     private void AddEmptyTab() => AddTab("新しいタブ", Theme.Neutral);

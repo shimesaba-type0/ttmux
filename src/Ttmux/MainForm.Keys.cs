@@ -20,6 +20,7 @@ internal sealed partial class MainForm
         {
             OnKeyDown = (key, ctrl, shift, alt) =>
             {
+                if (_locked) return false; // ロック中はトリガーも効かない
                 if (!_prefix.IsActive && HandleNumberKey(key)) return true;
                 var r = _prefix.KeyDown(key.ToString(), ctrl, shift, alt, _clock.ElapsedMilliseconds);
                 if (r.PrefixChanged || r.Action != PrefixAction.None)
@@ -29,7 +30,7 @@ internal sealed partial class MainForm
                 }
                 return r.Decision == KeyDecision.Swallow;
             },
-            OnKeyUp = key => _prefix.KeyUp(key.ToString()) == KeyDecision.Swallow,
+            OnKeyUp = key => !_locked && _prefix.KeyUp(key.ToString()) == KeyDecision.Swallow,
         };
         if (!_keyboardHook.Installed)
             SetHint("キーボードのフックを入れられませんでした。トリガーキーは使えません。ツールバーから操作してください。");

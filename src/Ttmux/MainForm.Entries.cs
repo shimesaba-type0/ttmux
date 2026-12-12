@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Ttmux.Core.Config;
 using Ttmux.Core.Hosts;
+using Ttmux.Core.Security;
 using Ttmux.Panes;
 
 namespace Ttmux;
@@ -15,7 +16,7 @@ internal sealed partial class MainForm
     {
         try
         {
-            JsonStore.Save(_paths.HostsFile, file);
+            HostsStore.Save(_paths.HostsFile, file, _lockKey);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -48,7 +49,8 @@ internal sealed partial class MainForm
     /// <summary>新しく登録する画面を開く。macroPath はフォルダーのマクロを登録するときに渡す。</summary>
     private void OpenEntryForm(LaunchKind kind, string? group, string? sub, string? macroPath)
     {
-        var file = LoadHosts();
+        var file = LoadHostsForEdit();
+        if (file == null) return;
         using var dlg = new EntryForm(file, MacroFolder, kind, group, sub, macroPath);
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         if (SaveHosts(file)) SetHint($"「{NameOf(dlg.Result)}」を登録しました。");
@@ -57,7 +59,8 @@ internal sealed partial class MainForm
     /// <summary>登録してあるホストかマクロを直す。</summary>
     private void EditEntry(LaunchItem item)
     {
-        var file = LoadHosts();
+        var file = LoadHostsForEdit();
+        if (file == null) return;
         var entry = FindEntry(file, item);
         if (entry == null)
         {
@@ -73,7 +76,8 @@ internal sealed partial class MainForm
     /// <summary>登録を外す。マクロのファイルは消さない。</summary>
     private void RemoveEntry(LaunchItem item)
     {
-        var file = LoadHosts();
+        var file = LoadHostsForEdit();
+        if (file == null) return;
         var entry = FindEntry(file, item);
         if (entry == null) { RefreshSidebar(); return; }
         var answer = MessageBox.Show(this,
@@ -102,7 +106,8 @@ internal sealed partial class MainForm
     /// <summary>グループを作る(existing が null)か、直す。</summary>
     private void OpenGroupForm(string? existing)
     {
-        var file = LoadHosts();
+        var file = LoadHostsForEdit();
+        if (file == null) return;
         var group = HostsEdit.FindGroup(file, existing);
         using var dlg = new GroupForm(file, group);
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -111,7 +116,8 @@ internal sealed partial class MainForm
 
     private void DeleteGroup(string name)
     {
-        var file = LoadHosts();
+        var file = LoadHostsForEdit();
+        if (file == null) return;
         var group = HostsEdit.FindGroup(file, name);
         if (group == null) { RefreshSidebar(); return; }
         var count = HostsEdit.CountIn(file, group.Name);

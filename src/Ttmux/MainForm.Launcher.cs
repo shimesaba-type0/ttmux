@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Ttmux.Core.Config;
 using Ttmux.Core.Hosts;
+using Ttmux.Core.Security;
 using Ttmux.Ui;
 
 namespace Ttmux;
@@ -8,7 +9,41 @@ namespace Ttmux;
 /// <summary>ランチャーとホスト一覧。</summary>
 internal sealed partial class MainForm
 {
-    private HostsFile LoadHosts() => JsonStore.Load<HostsFile>(_paths.HostsFile);
+    /// <summary>登録を読む。読めなければ(ロック中など)空。</summary>
+    private HostsFile LoadHosts() => TryLoadHosts(out var file, out _) ? file : new HostsFile();
+
+    private bool TryLoadHosts(out HostsFile file, out string? error)
+    {
+        try
+        {
+            file = HostsStore.Load(_paths.HostsFile, _lockKey);
+            error = null;
+            return true;
+        }
+        catch (Exception ex) when (ex is HostsLockedException or UnlockException)
+        {
+            file = new HostsFile();
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    /// <summary>登録を書き換えるために読む。読めなければ知らせて null(暗号化したファイルを平文で上書きしないため)。</summary>
+    private HostsFile? LoadHostsForEdit()
+    {
+        if (_locked) return null;
+        string? error;
+        try
+        {
+            if (TryLoadHosts(out var file, out error)) return file;
+        }
+        catch (IOException ex)
+        {
+            error = ex.Message;
+        }
+        MessageBox.Show(this, $"登録のファイルを読めません。\r\n{error}", "登録", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return null;
+    }
 
     private List<LaunchItem> BuildLaunchItems(HostsFile hosts) =>
         HostCatalog.Build(hosts, _settings.MacroFolder, HostCatalog.FindMacros(_settings.MacroFolder));
@@ -24,6 +59,7 @@ internal sealed partial class MainForm
     /// <summary>ランチャーを開く(トリガーのあと f)。</summary>
     private void OpenLauncher()
     {
+        if (_locked) return;
         var hosts = LoadHosts();
         var items = BuildLaunchItems(hosts);
         var hint = "候補がありません。左の一覧の ＋ からホストを登録するか、「設定」でマクロのフォルダーを指定してください。";
@@ -63,6 +99,12 @@ internal sealed partial class MainForm
     /// <summary>hosts.json をエディタで開く。無ければ見本を作る。</summary>
     private void EditHostsFile()
     {
+        if (_locked) return;
+        if (_lockFile != null || HostsStore.IsEncrypted(_paths.HostsFile))
+        {
+            MessageBox.Show(this, "ロックを使っている間は、登録のファイルを暗号化しているので、エディタでは開けません。画面から登録してください。", "登録", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         if (!File.Exists(_paths.HostsFile))
         {
             JsonStore.Save(_paths.HostsFile, HostsFile.Sample());
