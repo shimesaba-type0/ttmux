@@ -30,6 +30,18 @@ public sealed class AppSettings
     /// <summary>色見本に並べる「マイ配色」。"#文字色/#背景色" の形。</summary>
     public List<string> MyColors { get; set; } = new();
 
+    /// <summary>
+    /// view と話すときの待ち受け方。"auto" は 127.0.0.1 で、ポートは起動のたびに空きを選ぶ。
+    /// "manual" は ViewAddress と ViewPort を使う。
+    /// </summary>
+    public string ViewListenMode { get; set; } = "auto";
+
+    /// <summary>ViewListenMode が manual のときに待ち受ける IP アドレス。</summary>
+    public string ViewAddress { get; set; } = "127.0.0.1";
+
+    /// <summary>ViewListenMode が manual のときに待ち受けるポート。</summary>
+    public int ViewPort { get; set; } = 47210;
+
     /// <summary>設定値を許される範囲に収める。</summary>
     public void Normalize()
     {
@@ -41,6 +53,9 @@ public sealed class AppSettings
         TeraTermIniPath ??= "";
         KeyBindings ??= new();
         MyColors ??= new();
+        ViewListenMode = ViewListenMode == "manual" ? "manual" : "auto";
+        ViewAddress = string.IsNullOrWhiteSpace(ViewAddress) ? "127.0.0.1" : ViewAddress.Trim();
+        ViewPort = Math.Clamp(ViewPort, 1, 65535);
     }
 
     /// <summary>Tera Term がよく入っている場所の候補。</summary>

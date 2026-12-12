@@ -63,6 +63,14 @@ macro  show-run-all.ttl
 
 書き方の間違いや見つからない名前があるときは、何も開かずに行番号つきで知らせます。
 
+## view ウィンドウ(作っている途中)
+
+本体のペインを別のウィンドウに映して、セカンドモニターなどで横の人に見てもらうための機能です。本体と view は WebSocket でつなぎ、約束は [docs/ttmux-view-0.1.md](docs/ttmux-view-0.1.md) に公開しています。
+
+- 本体は既定で `127.0.0.1` の空いているポートで待ちます。設定の「view との通信」で、IP とポートを自分で決めることもできます。
+- `127.0.0.1` 以外を指定すると他の PC からもつなげるようになり、通信は暗号化されないので、設定画面で警告します。
+- どちらの場合も、本体が起動のたびに作る合言葉が合わない相手は切ります。
+
 ## 構成
 
 | 場所 | 中身 |
@@ -70,6 +78,7 @@ macro  show-run-all.ttl
 | `src/Ttmux` | 本体(C# / .NET 8 / WinForms)。Tera Term のウィンドウを自分の枠に埋め込んで並べる |
 | `src/Ttmux.Core` | 画面に依存しない処理(設定、トリガー判定、レイアウト計算、絞り込みなど) |
 | `tests/Ttmux.Core.Tests` | `Ttmux.Core` のテスト(xUnit) |
+| `docs/ttmux-view-0.1.md` | 本体と view ウィンドウの間の通信の約束(ttmux-view/0.1) |
 
 ビルドとテストは GitHub Actions(windows-latest)で行います。
 

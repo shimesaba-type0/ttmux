@@ -1,9 +1,11 @@
+using System.Net;
 using Ttmux.Core.Config;
+using Ttmux.Core.View;
 using Ttmux.Ui;
 
 namespace Ttmux;
 
-/// <summary>設定ダイアログ。Tera Term の場所、マクロのフォルダー、エディタ、トリガーを変える。</summary>
+/// <summary>設定ダイアログ。Tera Term の場所、マクロのフォルダー、エディタ、トリガー、view との通信を変える。</summary>
 internal sealed class SettingsForm : Form
 {
     private readonly AppSettings _settings;
@@ -14,6 +16,11 @@ internal sealed class SettingsForm : Form
     private readonly ComboBox _triggerKey = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120 };
     private readonly NumericUpDown _interval = new() { Minimum = 150, Maximum = 2000, Increment = 50, Width = 80 };
     private readonly CheckBox _menuBar = new() { Text = "ペインの中に Tera Term のメニューバーを出す", AutoSize = true };
+    private readonly RadioButton _viewAuto = new() { Text = "自動(127.0.0.1 の空いているポート)", AutoSize = true };
+    private readonly RadioButton _viewManual = new() { Text = "IP とポートを指定する", AutoSize = true };
+    private readonly TextBox _viewAddress = new() { Width = 160 };
+    private readonly NumericUpDown _viewPort = new() { Minimum = 1, Maximum = 65535, Width = 80 };
+    private readonly Label _viewWarning = new() { AutoSize = true, ForeColor = Color.Firebrick, MaximumSize = new Size(560, 0) };
     private readonly Label _keysNote = new() { AutoSize = true, ForeColor = Theme.SubText, Anchor = AnchorStyles.Left };
     private Dictionary<string, string> _bindings;
 
@@ -47,6 +54,7 @@ internal sealed class SettingsForm : Form
         keysRow.Controls.Add(_keysNote);
         AddRow(grid, "トリガーのあとのキー", keysRow, null);
         AddRow(grid, "メニューバー", _menuBar, null);
+        AddRow(grid, "view との通信", BuildViewRow(), null);
         UpdateKeysNote();
         var note = new Label
         {
@@ -80,8 +88,58 @@ internal sealed class SettingsForm : Form
         _triggerKey.SelectedIndex = idx >= 0 ? idx : 0;
         _interval.Value = Math.Clamp(settings.TriggerIntervalMs, 150, 2000);
         _menuBar.Checked = settings.ShowTeraTermMenuBar;
+        _viewManual.Checked = settings.ViewListenMode == ViewEndpoints.ManualMode;
+        _viewAuto.Checked = !_viewManual.Checked;
+        _viewAddress.Text = settings.ViewAddress;
+        _viewPort.Value = Math.Clamp(settings.ViewPort, 1, 65535);
+        UpdateViewWarning();
 
         ok.Click += (_, _) => Apply();
+        FormClosing += (_, e) =>
+        {
+            if (DialogResult != DialogResult.OK || !_viewManual.Checked) return;
+            if (ViewEndpoints.TryParseManual(_viewAddress.Text, (int)_viewPort.Value, out IPEndPoint checkedEndpoint, out var error) && checkedEndpoint.Port > 0) return;
+            MessageBox.Show(this, error, "view との通信", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            e.Cancel = true;
+        };
+    }
+
+    private Control BuildViewRow()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = Padding.Empty };
+        var manualRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        manualRow.Controls.Add(_viewManual);
+        manualRow.Controls.Add(new Label { Text = "IP", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 6, 3, 3) });
+        manualRow.Controls.Add(_viewAddress);
+        manualRow.Controls.Add(new Label { Text = "ポート", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 6, 3, 3) });
+        manualRow.Controls.Add(_viewPort);
+        panel.Controls.Add(_viewAuto);
+        panel.Controls.Add(manualRow);
+        panel.Controls.Add(_viewWarning);
+        _viewAuto.CheckedChanged += (_, _) => UpdateViewWarning();
+        _viewManual.CheckedChanged += (_, _) => UpdateViewWarning();
+        _viewAddress.TextChanged += (_, _) => UpdateViewWarning();
+        _viewPort.ValueChanged += (_, _) => UpdateViewWarning();
+        return panel;
+    }
+
+    /// <summary>手で指定したアドレスが自分の PC の外から届くなら、そのことを出す。</summary>
+    private void UpdateViewWarning()
+    {
+        _viewAddress.Enabled = _viewPort.Enabled = _viewManual.Checked;
+        if (!_viewManual.Checked)
+        {
+            _viewWarning.Text = "";
+            _viewWarning.Visible = false;
+            return;
+        }
+        if (!ViewEndpoints.TryParseManual(_viewAddress.Text, (int)_viewPort.Value, out var ep, out var error))
+            _viewWarning.Text = error;
+        else if (ViewEndpoints.IsReachableFromOthers(ep.Address))
+            _viewWarning.Text = $"{ep.Address} で待つと、同じネットワークの他の PC からもつなげます。通信は暗号化されません(合言葉は必要です)。";
+        else
+            _viewWarning.Text = "";
+        _viewWarning.Visible = _viewWarning.Text.Length > 0;
     }
 
     private void Apply()
@@ -94,6 +152,9 @@ internal sealed class SettingsForm : Form
         _settings.TriggerIntervalMs = (int)_interval.Value;
         _settings.KeyBindings = _bindings;
         _settings.ShowTeraTermMenuBar = _menuBar.Checked;
+        _settings.ViewListenMode = _viewManual.Checked ? ViewEndpoints.ManualMode : ViewEndpoints.AutoMode;
+        _settings.ViewAddress = _viewAddress.Text.Trim();
+        _settings.ViewPort = (int)_viewPort.Value;
         _settings.Normalize();
     }
 
