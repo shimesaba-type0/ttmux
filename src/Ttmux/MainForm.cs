@@ -70,6 +70,7 @@ internal sealed partial class MainForm : Form
         SetupFind();
         SetupSidebar();
         SetupMemo();
+        SetupView();
         _paneArea.Resize += (_, _) => RelayoutPanes();
         AddTab("メイン", Theme.Accent);
 
