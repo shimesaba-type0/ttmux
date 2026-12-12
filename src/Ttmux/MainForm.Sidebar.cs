@@ -25,6 +25,20 @@ internal sealed partial class MainForm
 
     private sealed record WorkspaceNode(string Path);
 
+    /// <summary>「ホスト」「マクロ」「未登録のマクロ」の見出し。</summary>
+    private sealed record SectionNode(LaunchKind Kind);
+
+    /// <summary>グループ(Sub が null)かサブグループ。Group が "" ならグループなし。</summary>
+    private sealed record GroupNode(LaunchKind Section, string Group, string? Sub);
+
+    /// <summary>押すと登録の画面を開く「＋ 登録…」の行。</summary>
+    private sealed record AddNode(LaunchKind Kind, string? Group, string? Sub);
+
+    /// <summary>押すとグループを作る画面を開く行。</summary>
+    private sealed record AddGroupNode;
+
+    private bool _sidebarBuilt;
+
     private FileSystemWatcher? _workspaceWatcher;
 
     private void SetupSidebar()
@@ -36,11 +50,11 @@ internal sealed partial class MainForm
         refresh.FlatAppearance.BorderSize = 0;
         refresh.Click += (_, _) => RefreshSidebar();
         new ToolTip().SetToolTip(refresh, "読み直す");
-        var edit = new Button { Text = "✎", Width = 28, Height = 24, Dock = DockStyle.Right, FlatStyle = FlatStyle.Flat, ForeColor = Theme.Text };
-        edit.FlatAppearance.BorderSize = 0;
-        edit.Click += (_, _) => EditHostsFile();
-        new ToolTip().SetToolTip(edit, "ホスト一覧を編集");
-        head.Controls.Add(edit);
+        var add = new Button { Text = "＋", Width = 28, Height = 24, Dock = DockStyle.Right, FlatStyle = FlatStyle.Flat, ForeColor = Theme.Text };
+        add.FlatAppearance.BorderSize = 0;
+        add.Click += (_, _) => ShowAddMenu(add, new Point(0, add.Height));
+        new ToolTip().SetToolTip(add, "ホストやマクロを登録する");
+        head.Controls.Add(add);
         head.Controls.Add(refresh);
         _sidebar.Controls.Add(_hostTree);
         _sidebar.Controls.Add(head);
@@ -48,7 +62,7 @@ internal sealed partial class MainForm
         _hostTree.DrawNode += DrawHostNode;
         _hostTree.NodeMouseDoubleClick += (_, e) =>
         {
-            if (e.Node.Tag is HostNode h) _ = LaunchAsync(h.Item, _sidebarHosts, ModifierKeys.HasFlag(Keys.Shift));
+            if (e.Node.Tag is HostNode h) _ = ActivateAsync(h.Item, _sidebarHosts, ModifierKeys.HasFlag(Keys.Shift));
             else if (e.Node.Tag is WorkspaceNode w) _ = RunWorkspaceAsync(w.Path);
         };
         _hostTree.KeyDown += (_, e) =>
@@ -57,7 +71,12 @@ internal sealed partial class MainForm
             if (_hostTree.SelectedNode?.Tag is HostNode h)
             {
                 e.SuppressKeyPress = true;
-                _ = LaunchAsync(h.Item, _sidebarHosts, e.Shift);
+                _ = ActivateAsync(h.Item, _sidebarHosts, e.Shift);
+            }
+            else if (_hostTree.SelectedNode?.Tag is AddNode or AddGroupNode)
+            {
+                e.SuppressKeyPress = true;
+                OpenAddNode(_hostTree.SelectedNode.Tag);
             }
             else if (_hostTree.SelectedNode?.Tag is WorkspaceNode w)
             {
@@ -67,9 +86,17 @@ internal sealed partial class MainForm
         };
         _hostTree.NodeMouseClick += (_, e) =>
         {
+            if (e.Button == MouseButtons.Left && e.Node.Tag is AddNode or AddGroupNode)
+            {
+                var tag = e.Node.Tag;
+                BeginInvoke(() => OpenAddNode(tag)); // 木の選択が落ち着いてから開く
+                return;
+            }
             if (e.Button != MouseButtons.Right) return;
             _hostTree.SelectedNode = e.Node;
             if (e.Node.Tag is HostNode h) ShowHostMenu(h.Item, e.Location);
+            else if (e.Node.Tag is GroupNode g) ShowGroupMenu(g, e.Location);
+            else if (e.Node.Tag is SectionNode sec) ShowSectionMenu(sec.Kind, e.Location);
             else if (e.Node.Tag is WorkspaceNode w) ShowWorkspaceMenu(w.Path, e.Location);
             else if (e.Node.Tag is "workspaces") ShowWorkspaceMenu(null, e.Location);
         };
@@ -111,19 +138,6 @@ internal sealed partial class MainForm
         RefreshSidebar();
     }
 
-    private void ShowHostMenu(LaunchItem item, Point at)
-    {
-        var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem(item.Name) { Enabled = false });
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("このタブで開く", null, (_, _) => _ = LaunchAsync(item, _sidebarHosts, false));
-        menu.Items.Add("新しいタブで開く", null, (_, _) => _ = LaunchAsync(item, _sidebarHosts, true));
-        if (item.MacroPath != null)
-            menu.Items.Add("マクロを編集", null, (_, _) => OpenInEditor(item.MacroPath));
-        menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
-        menu.Show(_hostTree, at);
-    }
-
     /// <summary>hosts.json とマクロのフォルダーを読み直して、一覧を作り直す。開いていたグループはそのまま。</summary>
     private void RefreshSidebar()
     {
@@ -140,31 +154,25 @@ internal sealed partial class MainForm
         }
         _sidebarHosts = hosts;
         var collapsed = _hostTree.Nodes.Cast<TreeNode>().SelectMany(Flatten)
-            .Where(n => n.Tag is string && !n.IsExpanded).Select(n => n.FullPath).ToHashSet();
+            .Where(n => n.Nodes.Count > 0 && !n.IsExpanded).Select(n => n.FullPath).ToHashSet();
+        var selected = _hostTree.SelectedNode?.FullPath;
 
         _hostTree.BeginUpdate();
         _hostTree.Nodes.Clear();
-        var order = hosts.Groups.Select(g => g.Name).ToList();
-        foreach (var group in items.GroupBy(i => i.Group ?? "")
-                     .OrderBy(g => g.Key == "" ? int.MaxValue : order.IndexOf(g.Key) is var k and >= 0 ? k : int.MaxValue - 1)
-                     .ThenBy(g => g.Key, StringComparer.CurrentCulture))
+        var hostSection = AddSection(LaunchKind.Host, "ホスト(接続)", "ssh などへつなぐマクロ。ダブルクリックで開きます");
+        FillSection(hostSection, LaunchKind.Host, items.Where(i => i.Kind == LaunchKind.Host), hosts, withAdd: true);
+        hostSection.Nodes.Add(new TreeNode("＋ グループを作る…") { Tag = new AddGroupNode(), ToolTipText = "場所や用途でまとめるグループ" });
+
+        var macroSection = AddSection(LaunchKind.Automation, "マクロ(自動化)", "つないだあとの操作を自動化するマクロ。ダブルクリックで、選んでいるペインに流します");
+        FillSection(macroSection, LaunchKind.Automation, items.Where(i => i.Kind == LaunchKind.Automation), hosts, withAdd: true);
+
+        var folder = items.Where(i => i.Kind == LaunchKind.Folder).ToList();
+        if (folder.Count > 0)
         {
-            var groupNode = new TreeNode(group.Key == "" ? "(グループなし)" : group.Key) { Tag = "group" };
-            _hostTree.Nodes.Add(groupNode);
-            foreach (var sub in group.GroupBy(i => i.Sub ?? "").OrderBy(s => s.Key == "" ? 0 : 1))
-            {
-                var parent = groupNode;
-                if (sub.Key != "")
-                {
-                    parent = new TreeNode(sub.Key) { Tag = "sub" };
-                    groupNode.Nodes.Add(parent);
-                }
-                foreach (var item in sub.OrderBy(i => i.FromHostsFile ? 0 : 1).ThenBy(i => i.Name, StringComparer.CurrentCulture))
-                    parent.Nodes.Add(new TreeNode(item.Name) { Tag = new HostNode(item), ToolTipText = Describe(item) });
-            }
+            var folderSection = AddSection(LaunchKind.Folder, "未登録のマクロ(フォルダー)", $"マクロのフォルダーにあって、まだ登録していない .ttl({folder.Count} 件)。右クリックで登録できます");
+            FillSection(folderSection, LaunchKind.Folder, folder, hosts, withAdd: false);
+            if (!_sidebarBuilt) collapsed.Add(folderSection.FullPath);
         }
-        if (_hostTree.Nodes.Count == 0)
-            _hostTree.Nodes.Add(new TreeNode("(ホストはまだありません。✎ で書けます)") { ForeColor = Theme.SubText });
 
         var ws = new TreeNode("ワークスペース") { Tag = "workspaces", ToolTipText = "右クリックで新しく作れます" };
         foreach (var file in WorkspaceFiles())
@@ -172,10 +180,64 @@ internal sealed partial class MainForm
         if (ws.Nodes.Count == 0) ws.Nodes.Add(new TreeNode("(右クリックで作れます)") { ForeColor = Theme.SubText });
         _hostTree.Nodes.Add(ws);
 
-        foreach (var n in _hostTree.Nodes.Cast<TreeNode>().SelectMany(Flatten).Where(n => n.Tag is string))
+        foreach (var n in _hostTree.Nodes.Cast<TreeNode>().SelectMany(Flatten).Where(n => n.Nodes.Count > 0))
             if (!collapsed.Contains(n.FullPath)) n.Expand();
+        if (selected != null)
+            _hostTree.SelectedNode = _hostTree.Nodes.Cast<TreeNode>().SelectMany(Flatten).FirstOrDefault(n => n.FullPath == selected);
         _hostTree.ShowNodeToolTips = true;
         _hostTree.EndUpdate();
+        _sidebarBuilt = true;
+    }
+
+    private TreeNode AddSection(LaunchKind kind, string text, string tip)
+    {
+        var node = new TreeNode(text) { Tag = new SectionNode(kind), ToolTipText = tip };
+        _hostTree.Nodes.Add(node);
+        return node;
+    }
+
+    /// <summary>
+    /// 見出しの下に、グループ → サブグループ → 項目を並べる。登録の見出しでは、
+    /// まだ空のグループも出して、それぞれに「＋ 登録…」を置く。
+    /// </summary>
+    private void FillSection(TreeNode section, LaunchKind kind, IEnumerable<LaunchItem> source, HostsFile hosts, bool withAdd)
+    {
+        var items = source.ToList();
+        var groups = new List<(string Name, List<string> Subs)>();
+        if (withAdd) groups.AddRange(hosts.Groups.Where(g => !string.IsNullOrWhiteSpace(g.Name)).Select(g => (g.Name, g.Subs.ToList())));
+        foreach (var name in items.Select(i => i.Group).Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.CurrentCultureIgnoreCase))
+            if (!groups.Any(g => string.Equals(g.Name, name, StringComparison.CurrentCultureIgnoreCase))) groups.Add((name!, new List<string>()));
+        if (!withAdd) groups.Sort((a, b) => StringComparer.CurrentCulture.Compare(a.Name, b.Name));
+
+        string addText = kind == LaunchKind.Host ? "＋ ホストを登録…" : "＋ マクロを登録…";
+        foreach (var (name, declaredSubs) in groups)
+        {
+            var inGroup = items.Where(i => string.Equals(i.Group, name, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            var groupNode = new TreeNode(name) { Tag = new GroupNode(kind, name, null) };
+            section.Nodes.Add(groupNode);
+            var subs = declaredSubs.ToList();
+            foreach (var s in inGroup.Select(i => i.Sub).Where(s => !string.IsNullOrWhiteSpace(s)))
+                if (!subs.Any(x => string.Equals(x, s, StringComparison.CurrentCultureIgnoreCase))) subs.Add(s!);
+            if (!withAdd) subs.Sort(StringComparer.CurrentCulture);
+            foreach (var sub in subs)
+            {
+                var subNode = new TreeNode(sub) { Tag = new GroupNode(kind, name, sub) };
+                groupNode.Nodes.Add(subNode);
+                AddItems(subNode, inGroup.Where(i => string.Equals(i.Sub, sub, StringComparison.CurrentCultureIgnoreCase)));
+                if (withAdd) subNode.Nodes.Add(new TreeNode(addText) { Tag = new AddNode(kind, name, sub) });
+            }
+            AddItems(groupNode, inGroup.Where(i => string.IsNullOrWhiteSpace(i.Sub) || !subs.Any(x => string.Equals(x, i.Sub, StringComparison.CurrentCultureIgnoreCase))));
+            if (withAdd) groupNode.Nodes.Add(new TreeNode(addText) { Tag = new AddNode(kind, name, null) });
+        }
+        AddItems(section, items.Where(i => string.IsNullOrWhiteSpace(i.Group)));
+        if (withAdd)
+            section.Nodes.Add(new TreeNode(addText + (groups.Count > 0 ? "(グループなし)" : "")) { Tag = new AddNode(kind, null, null) });
+    }
+
+    private void AddItems(TreeNode parent, IEnumerable<LaunchItem> items)
+    {
+        foreach (var item in items.OrderBy(i => i.Name, StringComparer.CurrentCulture))
+            parent.Nodes.Add(new TreeNode(item.Name) { Tag = new HostNode(item), ToolTipText = Describe(item) });
     }
 
     private static IEnumerable<TreeNode> Flatten(TreeNode n) =>
@@ -201,20 +263,22 @@ internal sealed partial class MainForm
         using (var back = new SolidBrush(selected ? Theme.Panel : Theme.Back)) g.FillRectangle(back, bounds);
 
         var x = bounds.X + 2;
-        var font = e.Node.Tag is "group" or "workspaces" ? new Font(_hostTree.Font, FontStyle.Bold) : _hostTree.Font;
+        var heading = e.Node.Tag is SectionNode or "workspaces";
+        var font = heading || e.Node.Tag is GroupNode { Sub: null } ? new Font(_hostTree.Font, FontStyle.Bold) : _hostTree.Font;
         try
         {
             Color? chip = e.Node.Tag switch
             {
                 "workspaces" => Theme.Prefix,
-                "group" => ColorText.Parse(_sidebarHosts.Groups.FirstOrDefault(gr => gr.Name == e.Node.Text)?.Color, Theme.Neutral),
+                SectionNode => Theme.Accent,
+                GroupNode { Sub: null } gn => ColorText.Parse(HostsEdit.FindGroup(_sidebarHosts, gn.Group)?.Color, Theme.Neutral),
                 HostNode h when h.Item.Env != null => ColorText.Parse(_sidebarHosts.Environments.FirstOrDefault(en => en.Name == h.Item.Env)?.Bg, Theme.Neutral),
                 HostNode h when h.Item.Bg != null => ColorText.Parse(h.Item.Bg, Theme.Neutral),
                 _ => null,
             };
             if (chip is { } c)
             {
-                var isGroup = e.Node.Tag is "group" or "workspaces";
+                var isGroup = e.Node.Tag is GroupNode or SectionNode or "workspaces";
                 var size = isGroup ? 4 : 10;
                 var h = isGroup ? bounds.Height - 8 : 10;
                 using var b = new SolidBrush(c);
@@ -222,7 +286,9 @@ internal sealed partial class MainForm
                 if (e.Node.Tag is HostNode) using (var p = new Pen(Theme.Line)) g.DrawRectangle(p, x, bounds.Y + (bounds.Height - h) / 2, size, h);
                 x += size + 6;
             }
-            var color = e.Node.ForeColor.IsEmpty ? Theme.Text : e.Node.ForeColor;
+            var color = e.Node.Tag is AddNode or AddGroupNode ? Theme.Accent
+                : e.Node.Tag is HostNode { Item.Kind: LaunchKind.Folder } ? Theme.SubText
+                : e.Node.ForeColor.IsEmpty ? Theme.Text : e.Node.ForeColor;
             var textSize = TextRenderer.MeasureText(g, e.Node.Text, font);
             TextRenderer.DrawText(g, e.Node.Text, font, new Point(x, bounds.Y + (bounds.Height - textSize.Height) / 2), color);
             if (e.Node.Tag is HostNode hn)

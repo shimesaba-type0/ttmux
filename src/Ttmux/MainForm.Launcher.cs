@@ -26,7 +26,7 @@ internal sealed partial class MainForm
     {
         var hosts = LoadHosts();
         var items = BuildLaunchItems(hosts);
-        var hint = "候補がありません。「設定」でマクロのフォルダーを指定するか、「ホスト一覧を編集」でホストを書いてください。";
+        var hint = "候補がありません。左の一覧の ＋ からホストを登録するか、「設定」でマクロのフォルダーを指定してください。";
         var dlg = new LauncherForm(items, GroupColors(hosts), EnvColors(hosts), hint);
         var screen = RectangleToScreen(ClientRectangle);
         dlg.Location = new Point(screen.X + (screen.Width - dlg.Width) / 2, screen.Y + LogicalToDeviceUnits(60));
@@ -35,7 +35,7 @@ internal sealed partial class MainForm
             var item = dlg.DialogResult == DialogResult.OK ? dlg.Selected : null;
             var newTab = dlg.OpenInNewTab;
             dlg.Dispose();
-            if (item != null) _ = LaunchAsync(item, hosts, newTab);
+            if (item != null) _ = ActivateAsync(item, hosts, newTab);
             else CurrentTab?.FocusedPane?.FocusTerminal();
         };
         dlg.Show(this);

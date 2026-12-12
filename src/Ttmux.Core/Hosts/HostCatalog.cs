@@ -1,6 +1,6 @@
 namespace Ttmux.Core.Hosts;
 
-/// <summary>hosts.json と、マクロのフォルダーの .ttl から、ランチャーの候補を作る。</summary>
+/// <summary>hosts.json(ホストと自動化のマクロ)と、マクロのフォルダーの .ttl から、ランチャーの候補を作る。</summary>
 public static class HostCatalog
 {
     /// <summary>
@@ -28,7 +28,24 @@ public static class HostCatalog
                 Tags = h.Tags.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim().TrimStart('#')).ToList(),
                 Fg = h.Fg,
                 Bg = h.Bg,
-                FromHostsFile = true,
+                Kind = LaunchKind.Host,
+            });
+        }
+
+        foreach (var m in file.Macros)
+        {
+            if (string.IsNullOrWhiteSpace(m.Name)) continue;
+            var macro = ResolveMacro(m.Macro, macroFolder);
+            if (macro == null) continue;
+            used.Add(Path.GetFullPath(macro));
+            items.Add(new LaunchItem
+            {
+                Name = m.Name.Trim(),
+                MacroPath = macro,
+                Group = m.Group,
+                Sub = m.Sub,
+                Tags = m.Tags.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim().TrimStart('#')).ToList(),
+                Kind = LaunchKind.Automation,
             });
         }
 
@@ -44,7 +61,7 @@ public static class HostCatalog
                 MacroPath = full,
                 Group = parts.Length >= 2 ? parts[0] : null,
                 Sub = parts.Length >= 3 ? parts[1] : null,
-                FromHostsFile = false,
+                Kind = LaunchKind.Folder,
             });
         }
         return items;
