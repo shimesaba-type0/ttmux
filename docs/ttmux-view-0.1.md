@@ -115,6 +115,11 @@ view は `hello` の `formats` に、自分が描ける形式を並べます。�
 
 本体は、許していないペインへの `input` を捨てます。view も、許されていないペインではキーを送らないでください。
 
+- 入力は既定で全部のペインで許していません。許す・許さないを決めるのは本体だけです。view がつながったときは、許しているペインの `input.allowed` も送ります。
+- 本体は一時停止中の `input` も捨てます。`text` と `key` の両方がある、どちらもない `input` も捨てます。
+- `text` には文字にならない制御文字を入れません(入っていれば本体が捨てます)。Enter などは `key` で送ってください。
+- `key` に書ける名前: `Enter`、`Tab`、`Backspace`、`Escape`、`Up`、`Down`、`Left`、`Right`、`Home`、`End`、`PageUp`、`PageDown`、`Insert`、`Delete`、`F1`〜`F12`、`Ctrl+A`〜`Ctrl+Z`。大文字小文字は区別しません。これ以外の名前は本体が捨てます。
+
 ## 通し番号(seq)
 
 - 表示のメッセージ(`pane.frame`、`pane.output`、`pane.snapshot`)には、ペインごとの通し番号 `seq` が付きます。1 から始まり、1 ずつ増えます。

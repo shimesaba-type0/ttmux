@@ -33,6 +33,7 @@ public enum PrefixAction
     ViewSend,
     ViewPause,
     ViewSpotlight,
+    ViewInput,
     Close,
     Cancel,
     Tab1,
