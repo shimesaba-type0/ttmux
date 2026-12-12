@@ -36,6 +36,10 @@ internal sealed class PaneView : Control
     /// <summary>view に出しているペインの印の色。</summary>
     public static readonly Color ViewColor = Color.FromArgb(0x23, 0x87, 0x5A);
 
+    /// <summary>view からの入力を許しているペインの色。見るだけのときと見分けるため橙にする。</summary>
+    public static readonly Color ViewInputColor = Color.FromArgb(0xC2, 0x61, 0x12);
+    private bool _viewInput;
+
     public PaneView(string name)
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
@@ -110,6 +114,18 @@ internal sealed class PaneView : Control
 
     /// <summary>浮かせたペインどうしの前後。大きいほど前。</summary>
     public long FloatOrder { get; set; }
+
+    /// <summary>view からの入力を許しているか。許していると見出しに「入力可」が出て、ボタンと枠が橙になる。</summary>
+    public bool ViewInputAllowed
+    {
+        get => _viewInput;
+        set
+        {
+            if (_viewInput == value) return;
+            _viewInput = value;
+            Invalidate();
+        }
+    }
 
     /// <summary>view に出しているか。出していると見出しのボタンと枠が緑になる。</summary>
     public bool IsInView
@@ -312,17 +328,17 @@ internal sealed class PaneView : Control
     {
         var g = e.Graphics;
         var hh = LogicalToDeviceUnits(HeaderHeight);
-        g.Clear(_flashOn ? Theme.Prefix : _focused ? Theme.Accent : _inView ? ViewColor : Theme.Line);
+        g.Clear(_flashOn ? Theme.Prefix : _focused ? Theme.Accent : _inView ? (_viewInput ? ViewInputColor : ViewColor) : Theme.Line);
         using (var head = new SolidBrush(_flashOn ? Theme.Prefix : _focused ? Theme.Panel : Theme.Back))
             g.FillRectangle(head, 0, 0, Width, hh);
         using (var bar = new SolidBrush(HeaderColor))
             g.FillRectangle(bar, 0, 0, LogicalToDeviceUnits(4), hh);
         // 見出しの右端に「view」ボタン。押すと view に出す / 外す。
-        var buttonText = _inView ? "● view に表示中" : "view へ";
+        var buttonText = _inView ? (_viewInput ? "● view 表示中・view 入力可" : "● view に表示中") : "view へ";
         var bw = TextRenderer.MeasureText(g, buttonText, Font).Width + LogicalToDeviceUnits(12);
         var pad = LogicalToDeviceUnits(3);
         _viewButton = new Rectangle(Width - bw - LogicalToDeviceUnits(6), pad, bw, hh - pad * 2);
-        using (var vb = new SolidBrush(_inView ? ViewColor : (_focused ? Theme.Back : Theme.Panel)))
+        using (var vb = new SolidBrush(_inView ? (_viewInput ? ViewInputColor : ViewColor) : (_focused ? Theme.Back : Theme.Panel)))
             g.FillRectangle(vb, _viewButton);
         if (!_inView)
         {

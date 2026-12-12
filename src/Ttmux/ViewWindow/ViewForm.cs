@@ -8,6 +8,7 @@ namespace Ttmux.ViewWindow;
 /// <summary>
 /// view ウィンドウ。ttmux 本体から届いたペインの画面を並べて見せる。
 /// 既定は見るだけで、ここで打ったキーやクリックは端末に届けない。
+/// 本体が入力を許したペインだけ、クリックして選ぶと打ったキーをそのペインに送る。
 /// </summary>
 internal sealed class ViewForm : Form
 {
@@ -19,12 +20,14 @@ internal sealed class ViewForm : Form
     private readonly Label _band = new()
     {
         Dock = DockStyle.Top,
-        Text = "見るだけの画面です。ここで打ったキーやクリックは端末に届きません。",
+        Text = ReadOnlyBand,
         TextAlign = ContentAlignment.MiddleCenter,
         BackColor = Color.FromArgb(0x3A, 0x30, 0x10),
         ForeColor = Color.FromArgb(0xF1, 0xE6, 0xB8),
         Height = 28,
     };
+    private const string ReadOnlyBand = "見るだけの画面です。ここで打ったキーやクリックは端末に届きません。";
+    private const string InputBand = "緑の枠のペインは本体が操作を許しています。クリックしてから打つと、そのペインにキーが届きます。それ以外は見るだけです。";
     private readonly ToolStrip _tool = new() { GripStyle = ToolStripGripStyle.Hidden, RenderMode = ToolStripRenderMode.System };
     private readonly ToolStripDropDownButton _layoutButton = new("並べ方");
     private readonly ToolStripButton _reconnect = new("つなぎ直す") { Enabled = false };
@@ -69,6 +72,8 @@ internal sealed class ViewForm : Form
         _status.Items.Add(_target);
 
         _canvas.State = _state;
+        _canvas.InputText += (pane, text) => _ = SendInputAsync(new ViewMessage { Type = ViewMessageTypes.Input, Pane = pane, Text = text });
+        _canvas.InputKey += (pane, key) => _ = SendInputAsync(new ViewMessage { Type = ViewMessageTypes.Input, Pane = pane, Key = key });
         Controls.Add(_canvas);
         Controls.Add(_band);
         Controls.Add(_tool);
@@ -125,6 +130,7 @@ internal sealed class ViewForm : Form
         _state = new ViewState();
         _canvas.State = _state;
         _canvas.ClearFrames();
+        UpdateInputBand();
         _lastBytes = 0;
         SetNotice("ttmux につないでいます…");
         try
@@ -192,6 +198,10 @@ internal sealed class ViewForm : Form
                 break;
             case ViewChange.PaneRemoved when result.Pane != null:
                 _canvas.RemoveFrame(result.Pane);
+                UpdateInputBand();
+                break;
+            case ViewChange.InputAllowed:
+                UpdateInputBand();
                 break;
             case ViewChange.Paused:
                 SetState("一時停止中");
@@ -206,6 +216,29 @@ internal sealed class ViewForm : Form
             default:
                 _canvas.Invalidate();
                 break;
+        }
+    }
+
+    /// <summary>入力を許されたペインがあるかで、上の帯と選択を変える。</summary>
+    private void UpdateInputBand()
+    {
+        var any = _state.Panes.Any(p => p.InputAllowed);
+        _band.Text = any ? InputBand : ReadOnlyBand;
+        _band.BackColor = any ? Color.FromArgb(0x12, 0x3A, 0x26) : Color.FromArgb(0x3A, 0x30, 0x10);
+        _band.ForeColor = any ? Color.FromArgb(0xC8, 0xF0, 0xD8) : Color.FromArgb(0xF1, 0xE6, 0xB8);
+        _canvas.RefreshTarget();
+    }
+
+    /// <summary>打ったキーを送る。許されていないペインや一時停止中は送らない(本体も捨てる)。</summary>
+    private async Task SendInputAsync(ViewMessage message)
+    {
+        if (_client == null || _state.Paused || _state.Find(message.Pane!) is not { InputAllowed: true }) return;
+        try
+        {
+            await _client.SendAsync(message, _cts.Token);
+        }
+        catch (Exception e) when (e is WebSocketException or OperationCanceledException or ObjectDisposedException)
+        {
         }
     }
 

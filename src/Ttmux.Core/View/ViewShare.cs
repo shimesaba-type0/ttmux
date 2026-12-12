@@ -3,6 +3,23 @@ namespace Ttmux.Core.View;
 /// <summary>view に出しているペインの見た目(見出しと大きさ)。変わったら view に知らせる。</summary>
 public readonly record struct ViewPaneLook(string Name, string Tab, string Color, int Width, int Height);
 
+/// <summary>view から届いた input を受けるかどうか。</summary>
+public enum ViewInputVerdict
+{
+    /// <summary>受けてペインに渡す。</summary>
+    Accepted,
+    /// <summary>input ではない。</summary>
+    NotInput,
+    /// <summary>出していないペイン宛て。</summary>
+    UnknownPane,
+    /// <summary>入力を許していないペイン宛て。</summary>
+    NotAllowed,
+    /// <summary>一時停止中。</summary>
+    Paused,
+    /// <summary>text も key もない、または両方ある。</summary>
+    Malformed,
+}
+
 /// <summary>
 /// 本体側: どのペインを view に出しているかと、一時停止・大きく表示の状態。
 /// ペインの番号を振り、変わったところを view に送るメッセージにする。画面から切り離してテストする。
@@ -12,6 +29,7 @@ public sealed class ViewShare<TPane> where TPane : class
 {
     private readonly List<(TPane Pane, string Id)> _sent = new();
     private readonly Dictionary<string, ViewPaneLook> _looks = new();
+    private readonly HashSet<string> _inputAllowed = new();
     private int _next;
 
     /// <summary>出している順のペイン。</summary>
@@ -47,6 +65,7 @@ public sealed class ViewShare<TPane> where TPane : class
         if (id == null) return Array.Empty<ViewMessage>();
         _sent.RemoveAll(x => x.Id == id);
         _looks.Remove(id);
+        _inputAllowed.Remove(id);
         var list = new List<ViewMessage>();
         if (ReferenceEquals(Spotlight, pane))
         {
@@ -95,10 +114,40 @@ public sealed class ViewShare<TPane> where TPane : class
         return new ViewMessage { Type = ViewMessageTypes.Spotlight, Pane = Spotlight == null ? null : id };
     }
 
+    /// <summary>view からこのペインへの入力を許しているか。既定は許さない。</summary>
+    public bool IsInputAllowed(TPane pane) => IdOf(pane) is { } id && _inputAllowed.Contains(id);
+
+    /// <summary>view からの入力を許す・許さない。出していないペインや、変わらないときは null。</summary>
+    public ViewMessage? SetInputAllowed(TPane pane, bool allowed)
+    {
+        var id = IdOf(pane);
+        if (id == null) return null;
+        var changed = allowed ? _inputAllowed.Add(id) : _inputAllowed.Remove(id);
+        return changed ? new ViewMessage { Type = ViewMessageTypes.InputAllowed, Pane = id, Allowed = allowed } : null;
+    }
+
+    /// <summary>view から届いた input を受けるか決める。受けるときは宛て先のペインも返す。</summary>
+    public ViewInputVerdict CheckInput(ViewMessage message, out TPane? pane)
+    {
+        pane = null;
+        if (message.Type != ViewMessageTypes.Input) return ViewInputVerdict.NotInput;
+        var target = PaneOf(message.Pane);
+        if (target == null) return ViewInputVerdict.UnknownPane;
+        if (!_inputAllowed.Contains(message.Pane!)) return ViewInputVerdict.NotAllowed;
+        if (Paused) return ViewInputVerdict.Paused;
+        var hasText = !string.IsNullOrEmpty(message.Text);
+        var hasKey = !string.IsNullOrEmpty(message.Key);
+        if (hasText == hasKey) return ViewInputVerdict.Malformed;
+        pane = target;
+        return ViewInputVerdict.Accepted;
+    }
+
     /// <summary>つながったばかりの view に、いまの様子を伝えるメッセージ。</summary>
     public IReadOnlyList<ViewMessage> Greeting()
     {
         var list = _sent.Select(x => Added(x.Id, _looks[x.Id])).ToList();
+        foreach (var (_, id) in _sent.Where(x => _inputAllowed.Contains(x.Id)))
+            list.Add(new ViewMessage { Type = ViewMessageTypes.InputAllowed, Pane = id, Allowed = true });
         if (Spotlight != null) list.Add(new ViewMessage { Type = ViewMessageTypes.Spotlight, Pane = IdOf(Spotlight) });
         if (Paused) list.Add(new ViewMessage { Type = ViewMessageTypes.Paused });
         return list;

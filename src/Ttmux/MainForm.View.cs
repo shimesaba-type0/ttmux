@@ -57,6 +57,9 @@ internal sealed partial class MainForm
         var spot = Item("view でこのペインだけ大きく", PrefixAction.ViewSpotlight, () => ToggleViewSpotlight(pane), enabled: sent);
         spot.Checked = sent && ReferenceEquals(_viewShare.Spotlight, pane);
         menu.Items.Add(spot);
+        var input = Item("view からの入力を許可", PrefixAction.ViewInput, () => ToggleViewInput(pane), enabled: sent);
+        input.Checked = _viewShare.IsInputAllowed(pane);
+        menu.Items.Add(input);
         var pause = Item("view を一時停止", PrefixAction.ViewPause, () => ToggleViewPause(), enabled: _viewShare.Count > 0);
         pause.Checked = _viewShare.Paused;
         menu.Items.Add(pause);
@@ -90,6 +93,9 @@ internal sealed partial class MainForm
                 return true;
             case PrefixAction.ViewSpotlight:
                 if (pane != null) ToggleViewSpotlight(pane);
+                return true;
+            case PrefixAction.ViewInput:
+                if (pane != null) ToggleViewInput(pane);
                 return true;
         }
         return false;
@@ -191,7 +197,11 @@ internal sealed partial class MainForm
 
     private void UpdateViewMarks()
     {
-        foreach (var p in AllPanes()) p.IsInView = _viewShare.Contains(p);
+        foreach (var p in AllPanes())
+        {
+            p.IsInView = _viewShare.Contains(p);
+            p.ViewInputAllowed = _viewShare.IsInputAllowed(p);
+        }
         foreach (var h in _tabBar.Items)
             h.HasViewPane = h.Tag is WorkspaceTab t && t.Panes.Any(_viewShare.Contains);
         _tabBar.Invalidate();
@@ -207,6 +217,7 @@ internal sealed partial class MainForm
         }
         var sessions = _viewServer.Sessions.Count;
         var state = _viewShare.Paused ? "・一時停止中" : "";
+        if (_viewInputDropped > 0) state += $"・入力を {_viewInputDropped} 件捨てました";
         _viewLabel.Text = sessions == 0
             ? $"view: 待っています({_viewShare.Count} 枚){state}"
             : $"view: {sessions} 台に {_viewShare.Count} 枚{state}";
