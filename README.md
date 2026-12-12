@@ -15,7 +15,7 @@ mux は multiplexer(多重化装置)の略で、tmux(terminal multiplexer)への
 ## 動かし方
 
 1. [リリース](https://github.com/shimesaba-type0/ttmux/releases) から `ttmux-<バージョン>-win-x64.zip`(例: `ttmux-0.1.0-win-x64.zip`)をダウンロードして展開する。リリースがまだ無いときや最新の main を試すときは、[Actions](https://github.com/shimesaba-type0/ttmux/actions/workflows/build.yml) の最新の成功した実行を開き、成果物 `ttmux-<バージョン>-win-x64` をダウンロードする
-2. 展開した `ttmux.exe` を起動する(.NET を別に入れる必要はありません)
+2. 展開した `ttmux.exe` を起動する(.NET を別に入れる必要はありません。Windows 10 2004 以降で動きます)
 3. 「設定」で Tera Term(`ttermpro.exe`)の場所と、マクロ(.ttl)のフォルダーを指定する
 
 設定は `%APPDATA%\ttmux\settings.json` に保存されます。
@@ -64,6 +64,16 @@ mux は multiplexer(多重化装置)の略で、tmux(terminal multiplexer)への
 - `tags`: ランチャーで `#タグ` と打つと絞り込める
 
 色は、Tera Term の設定ファイル(TERATERM.INI)を写して色だけ変えたものを `/F` で渡しています。元の設定ファイルは書き換えません。
+
+## 起動時のロック
+
+ツールバーの「ロック」→「ロックの設定…」でオンにすると、起動したときにロックがかかり、マスターパスワードか Windows Hello(顔・指紋・PIN)で開くまで何も見えません。
+
+- 開け方はマスターパスワードと Windows Hello のどちらか、または両方。Windows Hello だけにすると、ほかの PC や Hello の PIN を作り直したあとは開けなくなるので、マスターパスワードも付けておくのがおすすめです
+- ロック中は、登録したホストとマクロの一覧、タブ、ペイン(Tera Term)、切り離したペインを隠し、トリガーキーも効きません。view に送っていたペインも view から外します。開くと元の画面に戻り、view にも送り直します
+- PC を操作しないで決めた時間(既定は 10 分、0 なら自動ではロックしない)がたつとロックします。「ロック」→「今すぐロックする」でも手でロックできます
+- オンの間は、登録のファイル(`hosts.json`)を暗号化して保存します(AES-256-GCM)。開け方の情報は `lock.json` に入ります。オフにすると暗号化しない形に戻します
+- 設定を変えるときは、もう一度ロックを開いてもらいます
 
 ## ワークスペース(.wm)
 

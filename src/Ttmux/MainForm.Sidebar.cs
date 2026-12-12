@@ -141,6 +141,11 @@ internal sealed partial class MainForm
     /// <summary>hosts.json とマクロのフォルダーを読み直して、一覧を作り直す。開いていたグループはそのまま。</summary>
     private void RefreshSidebar()
     {
+        if (_locked)
+        {
+            _hostTree.Nodes.Clear(); // ロック中は一覧を出さない
+            return;
+        }
         HostsFile hosts;
         List<LaunchItem> items;
         try

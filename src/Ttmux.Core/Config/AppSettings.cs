@@ -42,6 +42,9 @@ public sealed class AppSettings
     /// <summary>ViewListenMode が manual のときに待ち受けるポート。</summary>
     public int ViewPort { get; set; } = 47210;
 
+    /// <summary>ロックしているとき、PC を操作しないで何分たったらロックするか。0 なら自動ではロックしない。</summary>
+    public int LockIdleMinutes { get; set; } = 10;
+
     /// <summary>設定値を許される範囲に収める。</summary>
     public void Normalize()
     {
@@ -56,6 +59,7 @@ public sealed class AppSettings
         ViewListenMode = ViewListenMode == "manual" ? "manual" : "auto";
         ViewAddress = string.IsNullOrWhiteSpace(ViewAddress) ? "127.0.0.1" : ViewAddress.Trim();
         ViewPort = Math.Clamp(ViewPort, 1, 65535);
+        LockIdleMinutes = Math.Clamp(LockIdleMinutes, 0, 1440);
     }
 
     /// <summary>Tera Term がよく入っている場所の候補。</summary>
