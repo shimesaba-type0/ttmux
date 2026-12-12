@@ -31,7 +31,7 @@ internal sealed class ViewConnectForm : Form
         AddRow(grid, "合言葉", _token);
         var note = new Label
         {
-            Text = "アドレス、ポート、合言葉は ttmux 本体の「view の接続先」で確かめられます。",
+            Text = "アドレス、ポート、合言葉は ttmux 本体のツールバーの「view」→「view の接続先と合言葉…」で確かめられます。",
             AutoSize = true,
             ForeColor = Theme.SubText,
             Margin = new Padding(3, 8, 3, 8),

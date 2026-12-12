@@ -30,6 +30,11 @@ internal sealed class PaneView : Control
     private FloatGrip _dragGrip;
     private Point _dragStartScreen;
     private Box _dragStartBox;
+    private bool _inView;
+    private Rectangle _viewButton;
+
+    /// <summary>view に出しているペインの印の色。</summary>
+    public static readonly Color ViewColor = Color.FromArgb(0x23, 0x87, 0x5A);
 
     public PaneView(string name)
     {
@@ -105,6 +110,21 @@ internal sealed class PaneView : Control
 
     /// <summary>浮かせたペインどうしの前後。大きいほど前。</summary>
     public long FloatOrder { get; set; }
+
+    /// <summary>view に出しているか。出していると見出しのボタンと枠が緑になる。</summary>
+    public bool IsInView
+    {
+        get => _inView;
+        set
+        {
+            if (_inView == value) return;
+            _inView = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>見出しの「view」ボタンが押されたとき。</summary>
+    public event EventHandler? ViewToggleRequested;
 
     /// <summary>浮かせたペインを動かした・大きさを変えたあと。</summary>
     public event EventHandler? FloatMoved;
@@ -216,6 +236,7 @@ internal sealed class PaneView : Control
         base.OnMouseDown(e);
         Activated?.Invoke(this, EventArgs.Empty);
         if (e.Button != MouseButtons.Left || Parent == null) return;
+        if (_viewButton.Contains(e.Location)) return;
         var grip = HitFloat(e.Location);
         if (grip == FloatGrip.None) return;
         _dragGrip = grip;
@@ -237,7 +258,7 @@ internal sealed class PaneView : Control
             if (Bounds != r) Bounds = r;
             return;
         }
-        Cursor = CursorFor(HitFloat(e.Location));
+        Cursor = _viewButton.Contains(e.Location) ? Cursors.Hand : CursorFor(HitFloat(e.Location));
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -246,6 +267,11 @@ internal sealed class PaneView : Control
         if (_dragGrip != FloatGrip.None)
         {
             EndFloatDrag();
+            return;
+        }
+        if (e.Button == MouseButtons.Left && _viewButton.Contains(e.Location))
+        {
+            ViewToggleRequested?.Invoke(this, EventArgs.Empty);
             return;
         }
         if (e.Button == MouseButtons.Right) ContextRequested?.Invoke(this, PointToScreen(e.Location));
@@ -286,14 +312,29 @@ internal sealed class PaneView : Control
     {
         var g = e.Graphics;
         var hh = LogicalToDeviceUnits(HeaderHeight);
-        g.Clear(_flashOn ? Theme.Prefix : _focused ? Theme.Accent : Theme.Line);
+        g.Clear(_flashOn ? Theme.Prefix : _focused ? Theme.Accent : _inView ? ViewColor : Theme.Line);
         using (var head = new SolidBrush(_flashOn ? Theme.Prefix : _focused ? Theme.Panel : Theme.Back))
             g.FillRectangle(head, 0, 0, Width, hh);
         using (var bar = new SolidBrush(HeaderColor))
             g.FillRectangle(bar, 0, 0, LogicalToDeviceUnits(4), hh);
+        // 見出しの右端に「view」ボタン。押すと view に出す / 外す。
+        var buttonText = _inView ? "● view に表示中" : "view へ";
+        var bw = TextRenderer.MeasureText(g, buttonText, Font).Width + LogicalToDeviceUnits(12);
+        var pad = LogicalToDeviceUnits(3);
+        _viewButton = new Rectangle(Width - bw - LogicalToDeviceUnits(6), pad, bw, hh - pad * 2);
+        using (var vb = new SolidBrush(_inView ? ViewColor : (_focused ? Theme.Back : Theme.Panel)))
+            g.FillRectangle(vb, _viewButton);
+        if (!_inView)
+        {
+            using var vp = new Pen(Theme.Line);
+            g.DrawRectangle(vp, _viewButton.X, _viewButton.Y, _viewButton.Width - 1, _viewButton.Height - 1);
+        }
+        TextRenderer.DrawText(g, buttonText, Font, _viewButton, _inView ? Color.White : Theme.SubText,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
         var label = _floating ? $"#{_number}  {PaneName}   ・浮かせ中" : $"#{_number}  {PaneName}";
         using var bold = new Font(Font, _focused ? FontStyle.Bold : FontStyle.Regular);
-        TextRenderer.DrawText(g, label, bold, new Rectangle(LogicalToDeviceUnits(10), 0, Width - LogicalToDeviceUnits(14), hh),
+        TextRenderer.DrawText(g, label, bold, new Rectangle(LogicalToDeviceUnits(10), 0, Math.Max(1, _viewButton.Left - LogicalToDeviceUnits(14)), hh),
             _focused ? Theme.Text : Theme.SubText, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         LayoutChildren();
     }

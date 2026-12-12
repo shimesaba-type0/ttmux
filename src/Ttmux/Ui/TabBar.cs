@@ -14,6 +14,9 @@ internal sealed class TabHeader
     public string Title { get; set; }
     public Color Color { get; set; }
     public object? Tag { get; set; }
+
+    /// <summary>このタブに view に出しているペインがあるか。名前の前に小さな印を出す。</summary>
+    public bool HasViewPane { get; set; }
 }
 
 /// <summary>自前で描くタブ列。並べ替えなどを自由にできるよう TabControl は使わない。</summary>
@@ -215,6 +218,12 @@ internal sealed class TabBar : Control
             }
             using (var bar = new SolidBrush(it.Color))
                 g.FillRectangle(bar, r.Left, r.Top, r.Width, selected ? 3 : 2);
+            if (it.HasViewPane)
+            {
+                var d = LogicalToDeviceUnits(6);
+                using var dot = new SolidBrush(Color.FromArgb(0x23, 0x87, 0x5A));
+                g.FillEllipse(dot, r.Left + 4, r.Top + (r.Height - d) / 2, d, d);
+            }
             var tr = new Rectangle(r.Left + 12, r.Top, r.Width - 16 - closeSize, r.Height);
             TextRenderer.DrawText(g, label, Font, tr, selected ? Theme.Text : Theme.SubText,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);

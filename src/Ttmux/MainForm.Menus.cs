@@ -88,6 +88,8 @@ internal sealed partial class MainForm
         m.Items.Add(layout);
         m.Items.Add(Item("番号を出す", PrefixAction.ShowNumbers));
         m.Items.Add(Item("ウィンドウを探す", PrefixAction.FindWindow));
+        m.Items.Add(new ToolStripSeparator());
+        AddViewPaneItems(m, pane);
         AddMorePaneItems(m, pane);
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(Item("閉じる", PrefixAction.Close, () => pane.Host.CloseChild()));
@@ -105,6 +107,8 @@ internal sealed partial class MainForm
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(Item("空のタブを作る", PrefixAction.EmptyTab));
         AddMoreTabItems(m, index);
+        m.Items.Add(new ToolStripSeparator());
+        AddViewTabItems(m, index);
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add(new ToolStripMenuItem("タブを閉じる", null, (_, _) => CloseTab(index)) { ShortcutKeyDisplayString = "中クリック" });
         m.Show(screen);

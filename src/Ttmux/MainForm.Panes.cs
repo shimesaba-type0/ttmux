@@ -53,6 +53,7 @@ internal sealed partial class MainForm
         pane.Exited += (_, _) => RemovePane(pane);
         pane.ContextRequested += ShowPaneMenu;
         pane.FloatMoved += (_, _) => OnFloatMoved(pane);
+        pane.ViewToggleRequested += (_, _) => ToggleViewSend(pane);
         tab.Panes.Add(pane);
         tab.FocusIndex = tab.Panes.Count - 1;
         tab.Zoomed = false;
@@ -70,6 +71,7 @@ internal sealed partial class MainForm
     private void RemovePane(PaneView pane)
     {
         _closingPanes.Remove(pane);
+        ForgetViewPane(pane);
         ForgetDetached(pane);
         foreach (var tab in _tabs)
         {

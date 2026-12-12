@@ -8,6 +8,7 @@ internal sealed partial class MainForm
     private partial bool RunMoreActions(PrefixAction action)
     {
         var pane = CurrentTab?.FocusedPane;
+        if (RunViewAction(action, pane)) return true;
         switch (action)
         {
             case PrefixAction.TabMoveLeft: MoveCurrentTab(-1); return true;
