@@ -26,7 +26,7 @@ public class HostsEditTests
     [Fact]
     public void ホストとマクロで名前の重なりを見つける()
     {
-        var f = HostsFile.Sample();
+        var f = TestHosts.Sample();
         f.Macros.Add(new MacroEntry { Name = "show-run", Macro = "show-run.ttl" });
         Assert.NotNull(HostsEdit.NameConflict(f, "WEB01-prod", null));
         Assert.NotNull(HostsEdit.NameConflict(f, "show-run", f.Hosts[0]));
@@ -50,7 +50,7 @@ public class HostsEditTests
     [Fact]
     public void グループの名前を変えると中のホストとマクロも付け替える()
     {
-        var f = HostsFile.Sample();
+        var f = TestHosts.Sample();
         f.Macros.Add(new MacroEntry { Name = "backup", Macro = "b.ttl", Group = "データセンター", Sub = "DB" });
         var g = f.Groups[0];
         HostsEdit.UpdateGroup(f, g, "久留米DC", "#123456", new[] { "Web サーバー" }, new Dictionary<string, string> { ["Web"] = "Web サーバー" });
@@ -66,7 +66,7 @@ public class HostsEditTests
     [Fact]
     public void グループを消しても中身は残りグループなしへ移る()
     {
-        var f = HostsFile.Sample();
+        var f = TestHosts.Sample();
         var g = f.Groups.Single(x => x.Name == "ネットワーク");
         Assert.Equal(2, HostsEdit.CountIn(f, "ネットワーク"));
         HostsEdit.DeleteGroup(f, g);
@@ -105,6 +105,96 @@ public class HostsEditTests
             var again = JsonStore.Load<HostsFile>(path);
             Assert.Equal("m1", again.Macros.Single().Name);
             Assert.Equal("h1", again.Hosts.Single().Name);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static HostsFile Registered() => new()
+    {
+        Groups = { new() { Name = "本社", Subs = { "Web", "DB" } } },
+        Hosts =
+        {
+            new() { Name = "web01", Group = "本社", Sub = "Web", Env = "本番" },
+            new() { Name = "db01", Group = "本社", Sub = "DB", Env = "本番" },
+            new() { Name = "lab", Group = "拠点", Env = "開発" },
+        },
+        Macros = { new() { Name = "show-run", Macro = "a.ttl", Group = "本社", Sub = "Web" } },
+    };
+
+    [Fact]
+    public void サブグループを消すと中はグループの直下へ移る()
+    {
+        var file = Registered();
+        Assert.Equal(2, HostsEdit.CountInSub(file, "本社", "web"));
+        Assert.Equal(2, HostsEdit.DeleteSub(file, "本社", "Web"));
+        Assert.Equal(new[] { "DB" }, file.Groups[0].Subs);
+        Assert.Null(file.Hosts[0].Sub);
+        Assert.Equal("本社", file.Hosts[0].Group);
+        Assert.Null(file.Macros[0].Sub);
+        Assert.Equal("DB", file.Hosts[1].Sub);
+    }
+
+    [Fact]
+    public void サブグループの名前を変えると中も付け替える()
+    {
+        var file = Registered();
+        Assert.NotNull(HostsEdit.RenameSub(file, "本社", "Web", "db"));
+        Assert.Null(HostsEdit.RenameSub(file, "本社", "Web", "フロント"));
+        Assert.Equal(new[] { "フロント", "DB" }, file.Groups[0].Subs);
+        Assert.Equal("フロント", file.Hosts[0].Sub);
+        Assert.Equal("フロント", file.Macros[0].Sub);
+    }
+
+    [Fact]
+    public void 欄に無いグループも名前で消せる()
+    {
+        var file = Registered();
+        Assert.Equal(1, HostsEdit.DeleteGroup(file, "拠点"));
+        Assert.Null(file.Hosts[2].Group);
+        Assert.Equal(3, HostsEdit.DeleteGroup(file, "本社"));
+        Assert.Empty(file.Groups);
+        Assert.All(file.Hosts, h => Assert.Null(h.Sub));
+    }
+
+    [Fact]
+    public void 環境の名前を変えると使っているホストも付け替える()
+    {
+        var file = Registered();
+        var prod = HostsEdit.FindEnvironment(file, "本番")!;
+        Assert.Equal(2, HostsEdit.CountEnvironment(file, "本番"));
+        Assert.NotNull(HostsEdit.SaveEnvironment(file, prod, "開発", "#FFFFFF", "#000000"));
+        Assert.Null(HostsEdit.SaveEnvironment(file, prod, "Production", "#FFFFFF", "#200000"));
+        Assert.Equal("#200000", prod.Bg);
+        Assert.Equal("Production", file.Hosts[0].Env);
+        Assert.Equal("開発", file.Hosts[2].Env);
+        Assert.Null(HostsEdit.SaveEnvironment(file, null, "ステージング", "#000000", "#FFFFFF"));
+        Assert.Equal(4, file.Environments.Count);
+        Assert.NotNull(HostsEdit.SaveEnvironment(file, null, " ", "#000000", "#FFFFFF"));
+    }
+
+    [Fact]
+    public void 環境を消すと使っていたホストは環境なしになる()
+    {
+        var file = Registered();
+        Assert.Equal(2, HostsEdit.DeleteEnvironment(file, HostsEdit.FindEnvironment(file, "本番")!));
+        Assert.Null(file.Hosts[0].Env);
+        Assert.Equal("開発", file.Hosts[2].Env);
+        Assert.DoesNotContain(file.Environments, e => e.Name == "本番");
+    }
+
+    [Fact]
+    public void 環境を全部消しても空のまま読み戻せる()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ttmux-env-{Guid.NewGuid():N}.json");
+        try
+        {
+            var file = Registered();
+            foreach (var e in file.Environments.ToList()) HostsEdit.DeleteEnvironment(file, e);
+            JsonStore.Save(path, file);
+            Assert.Empty(JsonStore.Load<HostsFile>(path).Environments);
         }
         finally
         {

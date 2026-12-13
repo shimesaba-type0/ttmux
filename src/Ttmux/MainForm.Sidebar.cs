@@ -67,6 +67,12 @@ internal sealed partial class MainForm
         };
         _hostTree.KeyDown += (_, e) =>
         {
+            if (e.KeyCode == Keys.Delete && e.Modifiers == Keys.None)
+            {
+                e.SuppressKeyPress = true;
+                DeleteSelectedNode();
+                return;
+            }
             if (e.KeyCode != Keys.Enter) return;
             if (_hostTree.SelectedNode?.Tag is HostNode h)
             {

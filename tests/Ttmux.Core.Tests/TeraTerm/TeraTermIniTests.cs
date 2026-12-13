@@ -1,3 +1,4 @@
+using Ttmux.Core.Tests.Hosts;
 using Ttmux.Core.Hosts;
 using Ttmux.Core.TeraTerm;
 
@@ -56,7 +57,7 @@ public class TeraTermIniTests
     [Fact]
     public void ホストの色は個別から環境の順()
     {
-        var hosts = HostsFile.Sample();
+        var hosts = TestHosts.Sample();
         var prod = new LaunchItem { Name = "a", Env = "本番" };
         Assert.True(HostColors.TryResolve(prod, hosts, out var fg, out var bg));
         Assert.Equal(White, fg);
@@ -74,8 +75,8 @@ public class TeraTermIniTests
     [Fact]
     public void グループの色()
     {
-        Assert.Equal("#2F6FB8", HostColors.GroupColor("データセンター", HostsFile.Sample())!.Value.ToString());
-        Assert.Null(HostColors.GroupColor("なし", HostsFile.Sample()));
+        Assert.Equal("#2F6FB8", HostColors.GroupColor("データセンター", TestHosts.Sample())!.Value.ToString());
+        Assert.Null(HostColors.GroupColor("なし", TestHosts.Sample()));
     }
 
     [Fact]

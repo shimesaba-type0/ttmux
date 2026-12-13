@@ -1,8 +1,11 @@
 using System.Diagnostics;
 using Ttmux.Core.Config;
 using Ttmux.Core.Hosts;
+using Ttmux.Core.Macro;
+using Ttmux.Core.Workspace;
 using Ttmux.Core.Security;
 using Ttmux.Panes;
+using Ttmux.Ui;
 
 namespace Ttmux;
 
@@ -34,6 +37,7 @@ internal sealed partial class MainForm
         menu.Items.Add("ホストを登録…", null, (_, _) => OpenEntryForm(LaunchKind.Host, null, null, null));
         menu.Items.Add("マクロを登録…", null, (_, _) => OpenEntryForm(LaunchKind.Automation, null, null, null));
         menu.Items.Add("グループを作る…", null, (_, _) => OpenGroupForm(null));
+        menu.Items.Add("環境(本番・検証・開発など)を編集…", null, (_, _) => OpenEnvironmentForm(null));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("hosts.json を直接開く(上級者向け)", null, (_, _) => EditHostsFile());
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
@@ -73,20 +77,44 @@ internal sealed partial class MainForm
         if (SaveHosts(file)) SetHint($"「{NameOf(dlg.Result)}」の登録を直しました。");
     }
 
-    /// <summary>登録を外す。マクロのファイルは消さない。</summary>
-    private void RemoveEntry(LaunchItem item)
+    /// <summary>登録を削除する。マクロのファイルは消さない。ワークスペースで使っていれば、そのことを伝えて聞く。</summary>
+    private void DeleteEntry(LaunchItem item)
     {
         var file = LoadHostsForEdit();
         if (file == null) return;
         var entry = FindEntry(file, item);
         if (entry == null) { RefreshSidebar(); return; }
-        var answer = MessageBox.Show(this,
-            $"「{item.Name}」の登録を外します。\r\nマクロのファイルは消しません(フォルダーの中なら「未登録のマクロ」に戻ります)。",
-            "登録を外す", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        var kind = entry is HostEntry ? "ホスト" : "マクロ";
+        var text = $"{kind}「{item.Name}」の登録を削除します。\r\nマクロのファイルは消しません(マクロのフォルダーの中なら「未登録のマクロ」に戻ります)。";
+        var users = WorkspacesUsing(item.Name);
+        if (users.Count > 0)
+            text += $"\r\n\r\nワークスペース「{string.Join("」「", users)}」がこの名前で開いています。削除すると、そこでは開けなくなります。\r\n\r\n削除しますか?";
+        var answer = MessageBox.Show(this, text, $"{kind}を削除", MessageBoxButtons.OKCancel,
+            users.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.OK) return;
         if (entry is HostEntry h) file.Hosts.Remove(h);
         if (entry is MacroEntry m) file.Macros.Remove(m);
-        if (SaveHosts(file)) SetHint($"「{item.Name}」の登録を外しました。");
+        if (SaveHosts(file)) SetHint($"{kind}「{item.Name}」の登録を削除しました。");
+    }
+
+    /// <summary>その名前を open / macro で使っているワークスペースの名前。</summary>
+    private List<string> WorkspacesUsing(string name)
+    {
+        var result = new List<string>();
+        foreach (var path in WorkspaceFiles())
+        {
+            try
+            {
+                var script = WorkspaceScript.Parse(MacroText.Decode(File.ReadAllBytes(path)), Path.GetFileNameWithoutExtension(path));
+                if (script.Tabs.SelectMany(t => t.Items).Any(i => string.Equals(i.Value, name, StringComparison.CurrentCultureIgnoreCase)))
+                    result.Add(Path.GetFileNameWithoutExtension(path));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // 読めないワークスペースは数えない
+            }
+        }
+        return result;
     }
 
     private static object? FindEntry(HostsFile file, LaunchItem item) => item.Kind switch
@@ -109,6 +137,12 @@ internal sealed partial class MainForm
         var file = LoadHostsForEdit();
         if (file == null) return;
         var group = HostsEdit.FindGroup(file, existing);
+        if (group == null && existing != null)
+        {
+            // ホストに書いてあるだけで、グループの欄に無いグループ
+            HostsEdit.EnsureGroup(file, existing, null);
+            group = HostsEdit.FindGroup(file, existing);
+        }
         using var dlg = new GroupForm(file, group);
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         if (SaveHosts(file)) SetHint(group == null ? $"グループ「{dlg.Result?.Name}」を作りました。中の「＋ 登録…」からホストやマクロを入れられます。" : $"グループ「{dlg.Result?.Name}」を直しました。");
@@ -118,15 +152,66 @@ internal sealed partial class MainForm
     {
         var file = LoadHostsForEdit();
         if (file == null) return;
-        var group = HostsEdit.FindGroup(file, name);
-        if (group == null) { RefreshSidebar(); return; }
-        var count = HostsEdit.CountIn(file, group.Name);
+        var count = HostsEdit.CountIn(file, name);
         var text = count == 0
-            ? $"グループ「{group.Name}」を消します。"
-            : $"グループ「{group.Name}」を消します。\r\n中の {count} 件は消さず、「グループなし」へ移します。";
-        if (MessageBox.Show(this, text, "グループを消す", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
-        HostsEdit.DeleteGroup(file, group);
-        if (SaveHosts(file)) SetHint($"グループ「{group.Name}」を消しました。");
+            ? $"グループ「{name}」を削除します。"
+            : $"グループ「{name}」には {count} 件のホストとマクロが入っています。\r\n削除しても中の登録は消さず、「グループなし」へ移します。\r\n\r\n削除しますか?";
+        if (MessageBox.Show(this, text, "グループを削除", MessageBoxButtons.OKCancel, count == 0 ? MessageBoxIcon.Question : MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
+        HostsEdit.DeleteGroup(file, name);
+        if (SaveHosts(file)) SetHint($"グループ「{name}」を削除しました。");
+    }
+
+    private void DeleteSub(string group, string sub)
+    {
+        var file = LoadHostsForEdit();
+        if (file == null) return;
+        var count = HostsEdit.CountInSub(file, group, sub);
+        var text = count == 0
+            ? $"サブグループ「{group} › {sub}」を削除します。"
+            : $"サブグループ「{group} › {sub}」には {count} 件のホストとマクロが入っています。\r\n削除しても中の登録は消さず、「{group}」の直下へ移します。\r\n\r\n削除しますか?";
+        if (MessageBox.Show(this, text, "サブグループを削除", MessageBoxButtons.OKCancel, count == 0 ? MessageBoxIcon.Question : MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
+        HostsEdit.DeleteSub(file, group, sub);
+        if (SaveHosts(file)) SetHint($"サブグループ「{group} › {sub}」を削除しました。");
+    }
+
+    private void RenameSub(string group, string sub)
+    {
+        var file = LoadHostsForEdit();
+        if (file == null) return;
+        var name = TextPrompt.Ask(this, "サブグループの名前を変える", "新しい名前", sub)?.Trim();
+        if (string.IsNullOrEmpty(name) || name == sub) return;
+        var error = HostsEdit.RenameSub(file, group, sub, name);
+        if (error != null)
+        {
+            MessageBox.Show(this, error, "サブグループ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (SaveHosts(file)) SetHint($"サブグループの名前を「{name}」に変えました。");
+    }
+
+    /// <summary>環境(本番・検証・開発など)の一覧を開く。select はそこを選んだ状態で開く。</summary>
+    private void OpenEnvironmentForm(string? select)
+    {
+        var file = LoadHostsForEdit();
+        if (file == null) return;
+        using var dlg = new EnvironmentForm(file, select);
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        if (SaveHosts(file)) SetHint("環境を保存しました。");
+    }
+
+    /// <summary>一覧で選んでいるものを削除する(Delete キー)。</summary>
+    private void DeleteSelectedNode()
+    {
+        switch (_hostTree.SelectedNode?.Tag)
+        {
+            case HostNode { Item.Kind: not LaunchKind.Folder } h:
+                DeleteEntry(h.Item);
+                break;
+            case GroupNode { Section: not LaunchKind.Folder } g when g.Group.Length > 0:
+                if (g.Sub == null) DeleteGroup(g.Group);
+                else DeleteSub(g.Group, g.Sub);
+                break;
+        }
     }
 
     private void ShowHostMenu(LaunchItem item, Point at)
@@ -158,7 +243,10 @@ internal sealed partial class MainForm
         {
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("登録を編集…", null, (_, _) => EditEntry(item));
-            menu.Items.Add("登録を外す", null, (_, _) => RemoveEntry(item));
+            if (item.Kind == LaunchKind.Host)
+                menu.Items.Add(item.Env == null ? "環境を編集…" : $"環境「{item.Env}」を編集…", null, (_, _) => OpenEnvironmentForm(item.Env));
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(new ToolStripMenuItem("削除…", null, (_, _) => DeleteEntry(item)) { ShortcutKeyDisplayString = "Delete" });
         }
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
         menu.Show(_hostTree, at);
@@ -173,8 +261,19 @@ internal sealed partial class MainForm
         menu.Items.Add("ここにホストを登録…", null, (_, _) => OpenEntryForm(LaunchKind.Host, node.Group, node.Sub, null));
         menu.Items.Add("ここにマクロを登録…", null, (_, _) => OpenEntryForm(LaunchKind.Automation, node.Group, node.Sub, null));
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("グループを編集…", null, (_, _) => OpenGroupForm(node.Group));
-        if (node.Sub == null) menu.Items.Add("グループを消す…", null, (_, _) => DeleteGroup(node.Group));
+        if (node.Sub == null)
+        {
+            menu.Items.Add("グループを編集…", null, (_, _) => OpenGroupForm(node.Group));
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(new ToolStripMenuItem("グループを削除…", null, (_, _) => DeleteGroup(node.Group)) { ShortcutKeyDisplayString = "Delete" });
+        }
+        else
+        {
+            menu.Items.Add("サブグループの名前を変える…", null, (_, _) => RenameSub(node.Group, node.Sub));
+            menu.Items.Add($"グループ「{node.Group}」を編集…", null, (_, _) => OpenGroupForm(node.Group));
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(new ToolStripMenuItem("サブグループを削除…", null, (_, _) => DeleteSub(node.Group, node.Sub)) { ShortcutKeyDisplayString = "Delete" });
+        }
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
         menu.Show(_hostTree, at);
     }
@@ -185,6 +284,7 @@ internal sealed partial class MainForm
         var menu = new ContextMenuStrip();
         menu.Items.Add(kind == LaunchKind.Host ? "ホストを登録…" : "マクロを登録…", null, (_, _) => OpenEntryForm(kind, null, null, null));
         menu.Items.Add("グループを作る…", null, (_, _) => OpenGroupForm(null));
+        if (kind == LaunchKind.Host) menu.Items.Add("環境(本番・検証・開発など)を編集…", null, (_, _) => OpenEnvironmentForm(null));
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
         menu.Show(_hostTree, at);
     }
