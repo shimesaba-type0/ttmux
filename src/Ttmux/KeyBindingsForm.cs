@@ -32,6 +32,7 @@ internal sealed class KeyBindingsForm : Form
         Text = "トリガーのあとのキー";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
+        AppIcon.ApplyTo(this); // タスクバーにボタンが出るのでアイコンを揃える
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
