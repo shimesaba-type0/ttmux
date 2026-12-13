@@ -37,6 +37,7 @@ internal sealed partial class MainForm : Form
     {
         _paths = paths;
         _settings = settings;
+        AppIcon.ApplyTo(this);
         TextLook.Apply(_settings);
         TextLook.Update = change =>
         {

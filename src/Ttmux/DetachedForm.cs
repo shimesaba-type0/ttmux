@@ -16,6 +16,7 @@ internal sealed class DetachedForm : Form
         ClientSize = size;
         MinimumSize = new Size(320, 200);
         ShowInTaskbar = true;
+        AppIcon.ApplyTo(this);
         pane.Dock = DockStyle.Fill;
         Controls.Add(pane);
     }

@@ -49,6 +49,7 @@ internal sealed class ViewForm : Form
         _token = token;
 
         Text = $"ttmux view: {Display(host)}:{port}";
+        AppIcon.ApplyTo(this);
         Font = Theme.UiFont();
         BackColor = Color.FromArgb(0x15, 0x18, 0x1C);
         StartPosition = FormStartPosition.CenterScreen;
