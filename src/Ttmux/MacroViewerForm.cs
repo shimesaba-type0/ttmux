@@ -10,16 +10,7 @@ namespace Ttmux;
 internal sealed class MacroViewerForm : Form
 {
     private readonly string _path;
-    private readonly RichTextBox _text = new()
-    {
-        Dock = DockStyle.Fill,
-        ReadOnly = true,
-        BorderStyle = BorderStyle.None,
-        BackColor = Color.White,
-        WordWrap = false,
-        DetectUrls = false,
-        ScrollBars = RichTextBoxScrollBars.Both,
-    };
+    private readonly Memo.MemoTextBox _text = new(readOnly: true) { HideSelection = true };
     private readonly Label _state = new() { AutoSize = true, ForeColor = Theme.SubText, Anchor = AnchorStyles.Right, Margin = new Padding(12, 8, 0, 0) };
     private readonly FileSystemWatcher? _watcher;
     private readonly System.Windows.Forms.Timer _reload = new() { Interval = 250 };
@@ -70,6 +61,13 @@ internal sealed class MacroViewerForm : Form
         {
             _watcher = null;
         }
+        TextLook.Changed += OnLookChanged;
+        LoadFile();
+    }
+
+    private void OnLookChanged()
+    {
+        _text.ApplyLook();
         LoadFile();
     }
 
@@ -132,6 +130,7 @@ internal sealed class MacroViewerForm : Form
     {
         if (disposing)
         {
+            TextLook.Changed -= OnLookChanged;
             _watcher?.Dispose();
             _reload.Dispose();
         }

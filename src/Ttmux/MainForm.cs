@@ -37,6 +37,14 @@ internal sealed partial class MainForm : Form
     {
         _paths = paths;
         _settings = settings;
+        TextLook.Apply(_settings);
+        TextLook.Update = change =>
+        {
+            change(_settings);
+            _settings.Normalize();
+            JsonStore.Save(_paths.SettingsFile, _settings);
+            TextLook.Apply(_settings);
+        };
 
         Text = "ttmux";
         Font = Theme.UiFont();
@@ -168,6 +176,7 @@ internal sealed partial class MainForm : Form
         RebuildPrefixMachine();
         RefreshSidebar();
         ApplyMenuBarSetting();
+        TextLook.Apply(_settings);
         SetHint("設定を保存しました。");
     }
 

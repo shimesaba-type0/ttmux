@@ -2,6 +2,7 @@ using System.Text;
 using Ttmux.Core.Logs;
 using Ttmux.Core.Macro;
 using Ttmux.Core.Memo;
+using Ttmux.Core.Text;
 using Ttmux.Native;
 using Ttmux.Ui;
 
@@ -24,8 +25,13 @@ internal sealed class MemoView : UserControl
         (Color.FromArgb(0x8A, 0x5C, 0xD6), Color.FromArgb(0xD8, 0xC2, 0xFF)),
     };
 
-    private readonly RichTextBox _edit = NewText(readOnly: false);
-    private readonly RichTextBox _view = NewText(readOnly: true);
+    private readonly MemoTextBox _edit = new(readOnly: false);
+    private readonly MemoTextBox _view = new(readOnly: true);
+    private readonly LineGutter _gutter = new();
+    private readonly System.Windows.Forms.Timer _scrollWatch = new() { Interval = 100 };
+    private (bool View, int First) _lastScroll = (false, -1);
+    private int[] _viewStarts = { 0 };
+    private int[] _editStarts = { 0 };
     private readonly FlowLayoutPanel _chips = new() { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(0) };
     private readonly TextBox _input = new() { Width = 220, PlaceholderText = "絞り込む語を入れて Enter", Margin = new Padding(0, 3, 6, 3) };
     private readonly CheckBox _onlyHits = new() { Text = "一致した行だけ", Checked = true, AutoSize = true, Margin = new Padding(0, 6, 6, 0) };
@@ -66,6 +72,7 @@ internal sealed class MemoView : UserControl
         body.Controls.Add(_view);
         body.Controls.Add(_edit);
         body.Controls.Add(_map);
+        body.Controls.Add(_gutter);
         _view.Visible = false;
 
         Controls.Add(body);
@@ -83,6 +90,8 @@ internal sealed class MemoView : UserControl
         };
         _edit.TextChanged += (_, _) =>
         {
+            if (_edit.WordWrap) _editStarts = Starts(_edit.Text);
+            UpdateGutter();
             _dirty = true;
             _saveTimer.Stop();
             _saveTimer.Start();
@@ -94,8 +103,13 @@ internal sealed class MemoView : UserControl
         _view.VScroll += (_, _) => UpdateMapView();
         _edit.Resize += (_, _) => UpdateMapView();
         _view.Resize += (_, _) => UpdateMapView();
+        _edit.SelectionChanged += (_, _) => _gutter.Invalidate();
         _edit.ContextMenuStrip = EditMenu(_edit);
         _view.ContextMenuStrip = EditMenu(_view);
+        _gutter.NumberAt = GutterNumber;
+        _scrollWatch.Tick += (_, _) => WatchScroll();
+        _scrollWatch.Start();
+        TextLook.Changed += ApplyLook;
         _saveTimer.Tick += (_, _) => Save();
         _filterTimer.Tick += (_, _) =>
         {
@@ -108,7 +122,6 @@ internal sealed class MemoView : UserControl
         if (_follow != null)
         {
             _edit.ReadOnly = true;
-            _edit.BackColor = Color.White;
             _followTimer = new System.Windows.Forms.Timer { Interval = 1000 };
             _followTimer.Tick += (_, _) => ReadLog();
             ReadLog();
@@ -118,6 +131,89 @@ internal sealed class MemoView : UserControl
         {
             LoadFile();
         }
+        ApplyLook();
+    }
+
+    /// <summary>フォント・色・行番号・折り返しの設定を反映する。</summary>
+    private void ApplyLook()
+    {
+        var first = FirstVisible(Active);
+        _edit.ApplyLook();
+        _view.ApplyLook();
+        _edit.WordWrap = _view.WordWrap = TextLook.WordWrap;
+        if (_edit.WordWrap) _editStarts = Starts(_edit.Text);
+        _gutter.Font = TextLook.Font;
+        _gutter.Visible = TextLook.LineNumbers;
+        if (_view.Visible) Render();
+        ScrollTo(Active, first);
+        UpdateGutter();
+        UpdateMapView();
+    }
+
+    private RichTextBox Active => _view.Visible ? _view : _edit;
+
+    private static int[] Starts(string text)
+    {
+        var list = new List<int> { 0 };
+        for (var i = 0; i < text.Length; i++)
+            if (text[i] == '\n') list.Add(i + 1);
+        return list.ToArray();
+    }
+
+    /// <summary>折り返さないメモの欄は、表示の行がそのまま元の行。</summary>
+    private bool UsesDisplayLines(RichTextBox box) => box == _edit && !_edit.WordWrap;
+
+    /// <summary>文字の位置が、元の何行目(0 から)か。絞り込み中は見えている順の何行目か。</summary>
+    private int LogicalAt(RichTextBox box, int charIndex)
+    {
+        if (UsesDisplayLines(box)) return box.GetLineFromCharIndex(charIndex);
+        var starts = box == _view ? _viewStarts : _editStarts;
+        var i = Array.BinarySearch(starts, charIndex);
+        return i >= 0 ? i : Math.Max(0, ~i - 1);
+    }
+
+    /// <summary>元の行の頭の文字の位置。</summary>
+    private int StartOf(RichTextBox box, int logical)
+    {
+        if (UsesDisplayLines(box))
+        {
+            var ci = box.GetFirstCharIndexFromLine(Math.Max(0, logical));
+            return ci < 0 ? box.TextLength : ci;
+        }
+        var starts = box == _view ? _viewStarts : _editStarts;
+        return starts[Math.Clamp(logical, 0, starts.Length - 1)];
+    }
+
+    private int LogicalCount(RichTextBox box) =>
+        UsesDisplayLines(box) ? box.GetLineFromCharIndex(box.TextLength) + 1 : (box == _view ? _viewStarts : _editStarts).Length;
+
+    private (int Number, bool LineStart) GutterNumber(int charIndex)
+    {
+        var box = Active;
+        var k = LogicalAt(box, charIndex);
+        var start = StartOf(box, k) == charIndex;
+        if (box == _view) return (k < _shown.Length ? _shown[k] + 1 : 0, start);
+        return (k + 1, start);
+    }
+
+    private void UpdateGutter()
+    {
+        if (!_gutter.Visible) return;
+        _gutter.Target = Active;
+        _gutter.SetMaxNumber(_view.Visible ? _lines.Length : LogicalCount(_edit));
+    }
+
+    /// <summary>スクロールしたら行番号を描き直す(キーやスクロールバーではスクロールの通知が来ないことがあるので見張る)。</summary>
+    private void WatchScroll()
+    {
+        if (!Visible || !_gutter.Visible) return;
+        var box = Active;
+        if (!box.IsHandleCreated) return;
+        var now = (box == _view, Win32.SendMessage(box.Handle, Win32.EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero).ToInt32());
+        if (now == _lastScroll) return;
+        _lastScroll = now;
+        _gutter.Invalidate();
+        UpdateMapView();
     }
 
     /// <summary>保存先のファイル。ログを追っているときは null。</summary>
@@ -168,7 +264,7 @@ internal sealed class MemoView : UserControl
         if (!box.IsHandleCreated || box.TextLength == 0) return true;
         var rows = Math.Max(1, box.ClientSize.Height / Math.Max(1, box.Font.Height));
         var last = box.GetLineFromCharIndex(box.TextLength);
-        return FirstVisible(box) + rows >= last;
+        return FirstDisplayLine(box) + rows >= last;
     }
 
     /// <summary>キーボードを打てる場所へフォーカスを移す。</summary>
@@ -304,6 +400,7 @@ internal sealed class MemoView : UserControl
                 ? Enumerable.Range(0, _lines.Length).Where(i => _result.Lines[i].PassedAll).ToArray()
                 : Enumerable.Range(0, _lines.Length).ToArray();
             _view.Rtf = BuildRtf();
+            _viewStarts = Starts(_view.Text);
             _view.Visible = true;
             _edit.Visible = false;
             if (_stickToEnd) ScrollTo(_view, Math.Max(0, _shown.Length - 1));
@@ -317,34 +414,37 @@ internal sealed class MemoView : UserControl
             if (_stickToEnd) _edit.ScrollToCaret();
         }
         _stickToEnd = false;
+        UpdateGutter();
         UpdateMapView();
     }
 
     private string BuildRtf()
     {
         var sb = new StringBuilder(_shown.Sum(i => _lines[i].Length) * 2 + 512);
-        sb.Append(@"{\rtf1\ansi\deff0{\fonttbl{\f0\fmodern\fcharset0 Consolas;}{\f1\fnil\fcharset128 MS Gothic;}}");
-        sb.Append(@"{\colortbl ;\red31\green35\blue40;\red160\green166\blue173;\red255\green255\blue255;");
-        foreach (var (_, light) in Palette) sb.Append($@"\red{light.R}\green{light.G}\blue{light.B};");
-        sb.Append(@"}\f0\fs20 ");
-        var width = _lines.Length.ToString().Length;
+        // 色表: 1 = 文字、2 = 一致しなかった行(薄く)、3 = 塗ったところの文字(塗りの上で読めるように濃く)、4 から = 段の塗り
+        sb.Append(RtfText.Header(TextLook.FontName));
+        sb.Append(@"{\colortbl ;");
+        sb.Append(RtfText.ColorEntry(TextLook.ToRgb(TextLook.Fore)));
+        sb.Append(RtfText.ColorEntry(TextLook.ToRgb(TextLook.Mix(TextLook.Back, TextLook.Fore, 0.45))));
+        sb.Append(RtfText.ColorEntry(TextLook.ToRgb(Theme.Text)));
+        foreach (var (_, light) in Palette) sb.Append(RtfText.ColorEntry(TextLook.ToRgb(light)));
+        sb.Append('}').Append(RtfText.FontSize(TextLook.Font.SizeInPoints));
         foreach (var n in _shown)
         {
             var line = _lines[n];
             var dim = !_onlyHits.Checked && !_result!.Lines[n].PassedAll;
-            sb.Append(@"\cf2\highlight0 ");
-            Escape(sb, (n + 1).ToString().PadLeft(width) + "  ");
-            sb.Append(dim ? @"\cf2 " : @"\cf1 ");
+            var plain = dim ? @"\cf2 " : @"\cf1 ";
+            sb.Append(@"\highlight0").Append(plain);
             var pos = 0;
             foreach (var hit in NonOverlapping(_result!.Lines[n].Hits))
             {
-                if (hit.Start > pos) Escape(sb, line[pos..hit.Start]);
-                sb.Append($@"\highlight{4 + hit.Stage % Palette.Length} ");
-                Escape(sb, line.Substring(hit.Start, hit.Length));
-                sb.Append(@"\highlight0 ");
+                if (hit.Start > pos) RtfText.Escape(sb, line[pos..hit.Start]);
+                sb.Append($@"\highlight{4 + hit.Stage % Palette.Length}\cf3 ");
+                RtfText.Escape(sb, line.Substring(hit.Start, hit.Length));
+                sb.Append(@"\highlight0").Append(plain);
                 pos = hit.Start + hit.Length;
             }
-            if (pos < line.Length) Escape(sb, line[pos..]);
+            if (pos < line.Length) RtfText.Escape(sb, line[pos..]);
             sb.Append(@"\par").Append('\n');
         }
         sb.Append('}');
@@ -362,25 +462,6 @@ internal sealed class MemoView : UserControl
         }
     }
 
-    private static void Escape(StringBuilder sb, string text)
-    {
-        foreach (var ch in text)
-        {
-            switch (ch)
-            {
-                case '\\': sb.Append(@"\\"); break;
-                case '{': sb.Append(@"\{"); break;
-                case '}': sb.Append(@"\}"); break;
-                case '\t': sb.Append(@"\tab "); break;
-                default:
-                    if (ch < 0x20) break;
-                    if (ch < 0x80) sb.Append(ch);
-                    else sb.Append(@"\u").Append((short)ch).Append('?');
-                    break;
-            }
-        }
-    }
-
     private void GoToLine(int original)
     {
         if (_view.Visible)
@@ -395,56 +476,74 @@ internal sealed class MemoView : UserControl
         UpdateMapView();
     }
 
-    private static void ScrollTo(RichTextBox box, int line)
+    /// <summary>元の行(絞り込み中は見えている順の行)を一番上に出す。</summary>
+    private void ScrollTo(RichTextBox box, int logical)
     {
         if (!box.IsHandleCreated) return;
-        var current = FirstVisible(box);
-        Win32.SendMessage(box.Handle, Win32.EM_LINESCROLL, IntPtr.Zero, new IntPtr(line - current));
+        var target = box.GetLineFromCharIndex(StartOf(box, logical));
+        Win32.SendMessage(box.Handle, Win32.EM_LINESCROLL, IntPtr.Zero, new IntPtr(target - FirstDisplayLine(box)));
+        _gutter.Invalidate();
     }
 
-    private static int FirstVisible(RichTextBox box) =>
+    private static int FirstDisplayLine(RichTextBox box) =>
         box.IsHandleCreated ? Win32.SendMessage(box.Handle, Win32.EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero).ToInt32() : 0;
+
+    /// <summary>一番上に見えている元の行(絞り込み中は見えている順の行)。</summary>
+    private int FirstVisible(RichTextBox box)
+    {
+        if (!box.IsHandleCreated) return 0;
+        var ci = box.GetFirstCharIndexFromLine(FirstDisplayLine(box));
+        return ci < 0 ? 0 : LogicalAt(box, ci);
+    }
+
+    /// <summary>一番下に見えている元の行。</summary>
+    private int LastVisible(RichTextBox box)
+    {
+        if (!box.IsHandleCreated) return 0;
+        var ci = box.GetCharIndexFromPosition(new Point(1, Math.Max(0, box.ClientSize.Height - 2)));
+        return LogicalAt(box, ci);
+    }
 
     private void UpdateMapView()
     {
-        var box = _view.Visible ? _view : _edit;
+        var box = Active;
         var first = FirstVisible(box);
-        var rows = Math.Max(1, box.ClientSize.Height / Math.Max(1, box.Font.Height));
+        var last = Math.Max(first, LastVisible(box));
         if (_view.Visible && _shown.Length > 0)
         {
             var a = _shown[Math.Clamp(first, 0, _shown.Length - 1)];
-            var b = _shown[Math.Clamp(first + rows - 1, 0, _shown.Length - 1)];
+            var b = _shown[Math.Clamp(last, 0, _shown.Length - 1)];
             _map.SetView(a, b - a + 1);
         }
         else
         {
-            _map.SetView(first, rows);
+            _map.SetView(first, last - first + 1);
         }
+        _gutter.Invalidate();
     }
-
-    private static RichTextBox NewText(bool readOnly) => new()
-    {
-        Dock = DockStyle.Fill,
-        ReadOnly = readOnly,
-        BorderStyle = BorderStyle.None,
-        BackColor = Color.White,
-        Font = new Font("Consolas", 10f),
-        WordWrap = false,
-        DetectUrls = false,
-        HideSelection = false,
-        AcceptsTab = true,
-        ScrollBars = RichTextBoxScrollBars.Both,
-        LanguageOption = RichTextBoxLanguageOptions.UIFonts,
-    };
 
     private static ContextMenuStrip EditMenu(RichTextBox box)
     {
         var m = new ContextMenuStrip();
-        if (!box.ReadOnly) m.Items.Add("切り取り", null, (_, _) => box.Cut());
+        var cut = new ToolStripMenuItem("切り取り", null, (_, _) => box.Cut());
+        var paste = new ToolStripMenuItem("貼り付け", null, (_, _) => PastePlain(box));
+        m.Items.Add(cut);
         m.Items.Add("コピー", null, (_, _) => box.Copy());
-        if (!box.ReadOnly) m.Items.Add("貼り付け", null, (_, _) => PastePlain(box));
+        m.Items.Add(paste);
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add("すべて選択", null, (_, _) => box.SelectAll());
+        m.Items.Add(new ToolStripSeparator());
+        var numbers = new ToolStripMenuItem("行番号を出す", null, (_, _) => TextLook.Update?.Invoke(s => s.MemoLineNumbers = !s.MemoLineNumbers));
+        var wrap = new ToolStripMenuItem("右端で折り返す", null, (_, _) => TextLook.Update?.Invoke(s => s.MemoWordWrap = !s.MemoWordWrap));
+        m.Items.Add(numbers);
+        m.Items.Add(wrap);
+        m.Opening += (_, _) =>
+        {
+            cut.Visible = paste.Visible = !box.ReadOnly;
+            numbers.Checked = TextLook.LineNumbers;
+            wrap.Checked = TextLook.WordWrap;
+            numbers.Enabled = wrap.Enabled = TextLook.Update != null;
+        };
         return m;
     }
 
@@ -453,6 +552,8 @@ internal sealed class MemoView : UserControl
         if (disposing)
         {
             Save();
+            TextLook.Changed -= ApplyLook;
+            _scrollWatch.Dispose();
             _followTimer?.Dispose();
             _saveTimer.Dispose();
             _filterTimer.Dispose();

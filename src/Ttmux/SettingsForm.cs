@@ -1,5 +1,7 @@
 using System.Net;
 using Ttmux.Core.Config;
+using Ttmux.Core.TeraTerm;
+using Ttmux.Core.Text;
 using Ttmux.Core.View;
 using Ttmux.Ui;
 
@@ -22,12 +24,22 @@ internal sealed class SettingsForm : Form
     private readonly NumericUpDown _viewPort = new() { Minimum = 1, Maximum = 65535, Width = 80 };
     private readonly Label _viewWarning = new() { AutoSize = true, ForeColor = Color.Firebrick, MaximumSize = new Size(560, 0) };
     private readonly Label _keysNote = new() { AutoSize = true, ForeColor = Theme.SubText, Anchor = AnchorStyles.Left };
+    private readonly Label _fontLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 8, 3) };
+    private readonly Panel _colorSample = new() { Size = new Size(120, 26), Margin = new Padding(3, 3, 6, 3) };
+    private readonly CheckBox _lineNumbers = new() { Text = "メモの左に行番号を出す", AutoSize = true };
+    private readonly CheckBox _wordWrap = new() { Text = "メモを右端で折り返す(折り返さないときは Shift + ホイールで左右に動く)", AutoSize = true };
     private Dictionary<string, string> _bindings;
+    private string _textFont;
+    private float _textFontSize;
+    private ColorPair _textColors;
 
     public SettingsForm(AppSettings settings)
     {
         _settings = settings;
         _bindings = new Dictionary<string, string>(settings.KeyBindings);
+        _textFont = settings.TextFont;
+        _textFontSize = settings.TextFontSize;
+        if (!ColorPair.TryParse(settings.TextColors, out _textColors)) ColorPair.TryParse(AppSettings.DefaultTextColors, out _textColors);
         Text = "設定";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -55,6 +67,8 @@ internal sealed class SettingsForm : Form
         AddRow(grid, "トリガーのあとのキー", keysRow, null);
         AddRow(grid, "メニューバー", _menuBar, null);
         AddRow(grid, "view との通信", BuildViewRow(), null);
+        AddRow(grid, "メモとビューワーの文字", BuildTextRow(), null);
+        AddRow(grid, "メモ", BuildMemoRow(), null);
         UpdateKeysNote();
         var note = new Label
         {
@@ -92,6 +106,9 @@ internal sealed class SettingsForm : Form
         _viewAuto.Checked = !_viewManual.Checked;
         _viewAddress.Text = settings.ViewAddress;
         _viewPort.Value = Math.Clamp(settings.ViewPort, 1, 65535);
+        _lineNumbers.Checked = settings.MemoLineNumbers;
+        _wordWrap.Checked = settings.MemoWordWrap;
+        UpdateTextRow();
         UpdateViewWarning();
 
         ok.Click += (_, _) => Apply();
@@ -155,7 +172,107 @@ internal sealed class SettingsForm : Form
         _settings.ViewListenMode = _viewManual.Checked ? ViewEndpoints.ManualMode : ViewEndpoints.AutoMode;
         _settings.ViewAddress = _viewAddress.Text.Trim();
         _settings.ViewPort = (int)_viewPort.Value;
+        _settings.TextFont = _textFont;
+        _settings.TextFontSize = _textFontSize;
+        _settings.TextColors = _textColors.ToString();
+        _settings.MemoLineNumbers = _lineNumbers.Checked;
+        _settings.MemoWordWrap = _wordWrap.Checked;
         _settings.Normalize();
+    }
+
+    /// <summary>フォント・大きさ・色。Tera Term のペインの文字は Tera Term の設定のまま。</summary>
+    private Control BuildTextRow()
+    {
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        var font = new Button { Text = "フォント…", AutoSize = true };
+        font.Click += (_, _) => PickFont();
+        var auto = new Button { Text = "自動に戻す", AutoSize = true };
+        auto.Click += (_, _) =>
+        {
+            _textFont = "";
+            _textFontSize = TextFonts.DefaultSize;
+            ColorPair.TryParse(AppSettings.DefaultTextColors, out _textColors);
+            UpdateTextRow();
+        };
+        var colors = new Button { Text = "色…", AutoSize = true };
+        colors.Click += (_, _) => PickColors(colors);
+        _colorSample.Paint += (_, e) =>
+        {
+            var r = _colorSample.ClientRectangle;
+            using (var bg = new SolidBrush(ToColor(_textColors.Bg))) e.Graphics.FillRectangle(bg, r);
+            using var f = new Font(TextFonts.Pick(_textFont, IsInstalled), 9f);
+            TextRenderer.DrawText(e.Graphics, "Aa あア 123", f, r, ToColor(_textColors.Fg), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            using var pen = new Pen(Theme.Line);
+            e.Graphics.DrawRectangle(pen, 0, 0, r.Width - 1, r.Height - 1);
+        };
+        row.Controls.Add(_fontLabel);
+        row.Controls.Add(font);
+        row.Controls.Add(_colorSample);
+        row.Controls.Add(colors);
+        row.Controls.Add(auto);
+        return row;
+    }
+
+    private Control BuildMemoRow()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = Padding.Empty };
+        panel.Controls.Add(_lineNumbers);
+        panel.Controls.Add(_wordWrap);
+        return panel;
+    }
+
+    private void UpdateTextRow()
+    {
+        var name = string.IsNullOrWhiteSpace(_textFont) ? $"自動({TextFonts.Pick("", IsInstalled)})" : _textFont;
+        _fontLabel.Text = $"{name}  {_textFontSize:0.#} pt";
+        _colorSample.Invalidate();
+    }
+
+    private void PickFont()
+    {
+        var current = string.IsNullOrWhiteSpace(_textFont) || !IsInstalled(_textFont) ? TextFonts.Pick("", IsInstalled) : _textFont;
+        using var start = new Font(current, _textFontSize);
+        using var dlg = new FontDialog { Font = start, ShowEffects = false, ShowColor = false, AllowVerticalFonts = false, MinSize = (int)TextFonts.MinSize, MaxSize = (int)TextFonts.MaxSize };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        _textFont = dlg.Font.Name;
+        _textFontSize = Math.Clamp(dlg.Font.SizeInPoints, TextFonts.MinSize, TextFonts.MaxSize);
+        UpdateTextRow();
+    }
+
+    /// <summary>ペインと同じ色のパネルで選ぶ。外をクリックするか Esc で決まる。</summary>
+    private void PickColors(Control near)
+    {
+        var panel = new ColorPanelForm("メモとビューワー", _textColors, Array.Empty<ColorPair>(), _settings.MyColors, teraTermSetup: false);
+        panel.ColorChanged += c =>
+        {
+            _textColors = c;
+            _colorSample.Invalidate();
+        };
+        panel.FormClosed += (_, _) =>
+        {
+            _textColors = panel.Current;
+            _colorSample.Invalidate();
+            panel.Dispose();
+        };
+        var at = near.PointToScreen(new Point(0, near.Height));
+        var area = Screen.FromControl(this).WorkingArea;
+        panel.Location = new Point(Math.Clamp(at.X, area.Left, Math.Max(area.Left, area.Right - LogicalToDeviceUnits(420))), Math.Clamp(at.Y, area.Top, Math.Max(area.Top, area.Bottom - LogicalToDeviceUnits(520))));
+        panel.Show(this);
+    }
+
+    private static Color ToColor(RgbColor c) => Color.FromArgb(c.R, c.G, c.B);
+
+    private static bool IsInstalled(string name)
+    {
+        try
+        {
+            using var family = new FontFamily(name);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private void EditKeys()
