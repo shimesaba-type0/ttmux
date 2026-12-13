@@ -109,4 +109,21 @@ public class LogTests
             File.Delete(path);
         }
     }
+
+    [Fact]
+    public void 最後だけ読むときは行の頭から読む()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "あいうえお\nかきく\nけこ", new System.Text.UTF8Encoding(false));
+            var f = new LogFollower(path);
+            Assert.True(f.SkipToTail(14)); // 「かきく」の途中から
+            Assert.Equal("けこ", f.ReadNew());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
 }

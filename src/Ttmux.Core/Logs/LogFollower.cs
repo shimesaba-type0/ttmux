@@ -18,12 +18,21 @@ public sealed class LogFollower
 
     public string Path { get; }
 
-    /// <summary>大きなログは最後の maxBytes だけ読むようにする。読み飛ばしたら true。</summary>
+    /// <summary>
+    /// 大きなログは最後の maxBytes だけ読むようにする。読み飛ばしたら true。
+    /// 文字の途中から読まないよう、近くに改行があればその次の行の頭から読む。
+    /// </summary>
     public bool SkipToTail(long maxBytes)
     {
-        var length = new FileInfo(Path).Length;
+        using var fs = new FileStream(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var length = fs.Length;
         if (length <= maxBytes) return false;
         _offset = length - maxBytes;
+        fs.Seek(_offset, SeekOrigin.Begin);
+        var probe = new byte[(int)Math.Min(4096, maxBytes)];
+        var n = fs.Read(probe, 0, probe.Length);
+        var nl = Array.IndexOf(probe, (byte)'\n', 0, n);
+        if (nl >= 0 && _offset + nl + 1 < length) _offset += nl + 1;
         return true;
     }
 

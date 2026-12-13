@@ -25,7 +25,10 @@ public static class ViewFormats
     /// <summary>ペインの画面を絵(PNG など)で送る。</summary>
     public const string Capture1 = "capture/1";
 
-    /// <summary>端末の文字の流れを送る(将来)。</summary>
+    /// <summary>
+    /// 端末の文字の流れを送る。この形式を選んだ view には、ログを取っているペインは文字の流れで、
+    /// 取っていないペインは capture/1 の絵で送る(ペインごとの形式は pane.added と pane.format で知らせる)。
+    /// </summary>
     public const string Vt1 = "vt/1";
 }
 
@@ -51,6 +54,7 @@ public static class ViewMessageTypes
     public const string PaneFrame = "pane.frame";
     public const string PaneOutput = "pane.output";
     public const string PaneSnapshot = "pane.snapshot";
+    public const string PaneFormat = "pane.format";
 
     // 入力
     public const string InputAllowed = "input.allowed";

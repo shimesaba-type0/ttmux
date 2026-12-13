@@ -33,7 +33,6 @@ internal sealed partial class MainForm
             var follower = new LogFollower(path);
             var skipped = follower.SkipToTail(MaxLogBytes);
             var text = LogText.Clean(follower.ReadNew());
-            if (skipped) text = DropFirstLine(text);
             var tab = AddMemoTab(title: $"{pane.PaneName} のログ");
             tab.Memo!.AppendText(text);
             SetHint(skipped ? "ログが大きいので、最後の 8 MB だけ写しました。元のログはそのままです。" : "ログを写しました。元のログはそのままです。");
@@ -73,12 +72,6 @@ internal sealed partial class MainForm
         tab.Memo = memo;
         ShowCurrentTab();
         memo.FocusEditor();
-    }
-
-    private static string DropFirstLine(string text)
-    {
-        var nl = text.IndexOf('\n');
-        return nl < 0 ? text : text[(nl + 1)..];
     }
 
     /// <summary>ログファイルを選んでもらう。Tera Term のログの置き場所から、いちばん新しいものを選んでおく。</summary>
