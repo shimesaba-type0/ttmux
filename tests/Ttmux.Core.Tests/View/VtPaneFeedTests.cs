@@ -103,4 +103,23 @@ public sealed class VtPaneFeedTests : IDisposable
         Assert.True(feed.Resize(30, 5));
         Assert.Equal((30, 5), (feed.Screen.Cols, feed.Screen.Rows));
     }
+
+    [Fact]
+    public void ViewRebuildsSameScreenFromSnapshotAndOutputs()
+    {
+        Append("\u001b[1;32mgreen\u001b[0m ○※\r\n");
+        var feed = new VtPaneFeed(_path, 20, 4, ambiguousWide: true);
+        var view = new ViewState();
+        view.Apply(new ViewMessage { Type = ViewMessageTypes.PaneAdded, Pane = "p1", Format = ViewFormats.Vt1 });
+        var (h, payload) = feed.Snapshot("p1");
+        Assert.True(h.AmbiguousWide);
+        view.Apply(h, payload);
+        Append("\u001b[7mrev\u001b[0m ○x");
+        foreach (var (oh, op) in feed.Outputs("p1", feed.Pump()))
+            Assert.Equal(ViewChange.Output, view.Apply(oh, op).Change);
+        var screen = view.Find("p1")!.Terminal!.Screen;
+        Assert.Equal(feed.Screen.Text(), screen.Text());
+        Assert.Equal((feed.Screen.CursorX, feed.Screen.CursorY), (screen.CursorX, screen.CursorY));
+        Assert.Equal(feed.Screen[0, 1].Attr, screen[0, 1].Attr);
+    }
 }

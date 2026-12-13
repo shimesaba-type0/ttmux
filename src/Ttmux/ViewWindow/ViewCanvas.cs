@@ -17,6 +17,7 @@ internal sealed class ViewCanvas : Control
     private static readonly Color InputColor = Color.FromArgb(0x2E, 0xB8, 0x72);
     private readonly Dictionary<string, Bitmap> _frames = new();
     private readonly Dictionary<string, Rectangle> _boxes = new();
+    private readonly VtPainter _vt = new();
 
     public ViewCanvas()
     {
@@ -102,6 +103,7 @@ internal sealed class ViewCanvas : Control
     public void RemoveFrame(string pane)
     {
         if (_frames.Remove(pane, out var old)) old.Dispose();
+        _vt.Forget(pane);
         Invalidate();
     }
 
@@ -109,12 +111,17 @@ internal sealed class ViewCanvas : Control
     {
         foreach (var b in _frames.Values) b.Dispose();
         _frames.Clear();
+        _vt.Clear();
         Invalidate();
     }
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) ClearFrames();
+        if (disposing)
+        {
+            ClearFrames();
+            _vt.Dispose();
+        }
         base.Dispose(disposing);
     }
 
@@ -148,6 +155,7 @@ internal sealed class ViewCanvas : Control
         using (var head = new SolidBrush(Head)) g.FillRectangle(head, r.X, r.Y, r.Width, hh);
         using (var bar = new SolidBrush(ParseColor(p.Color))) g.FillRectangle(bar, r.X, r.Y, LogicalToDeviceUnits(4), hh);
         var title = string.IsNullOrEmpty(p.Tab) ? p.Name : $"{p.Name}    {p.Tab}";
+        if (p.IsVt) title += "    ・ログから文字で表示";
         var right = 0;
         if (p.InputAllowed)
         {
@@ -166,7 +174,13 @@ internal sealed class ViewCanvas : Control
 
         var body = new Rectangle(r.X, r.Y + hh, r.Width, Math.Max(1, r.Height - hh));
         using (var bg = new SolidBrush(Body)) g.FillRectangle(bg, body);
-        if (_frames.TryGetValue(p.Id, out var bmp))
+        if (p.IsVt && p.Terminal is { } terminal)
+        {
+            var cell = VtPainter.CellFor(terminal.Screen, body.Size);
+            var image = _vt.Render(p.Id, terminal, cell);
+            g.DrawImageUnscaled(image, body.X + (body.Width - image.Width) / 2, body.Y + (body.Height - image.Height) / 2);
+        }
+        else if (!p.IsVt && _frames.TryGetValue(p.Id, out var bmp))
         {
             var fit = ViewLayout.Fit(bmp.Width, bmp.Height, new Box(body.X, body.Y, body.Width, body.Height));
             g.DrawImage(bmp, new Rectangle(fit.X, fit.Y, fit.Width, fit.Height));

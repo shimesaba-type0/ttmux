@@ -51,6 +51,9 @@ public sealed class ViewMessage
     /// <summary>pane.added / pane.resize / pane.frame: 高さ(ピクセル。vt/1 では行数)。</summary>
     public int? Height { get; set; }
 
+    /// <summary>pane.snapshot: 幅があいまいな文字(○ や ※ など)を全角 2 桁で数えるか(既定は半角)。</summary>
+    public bool? AmbiguousWide { get; set; }
+
     /// <summary>pane.frame: 絵の符号化の方式(png など)。</summary>
     public string? Codec { get; set; }
 

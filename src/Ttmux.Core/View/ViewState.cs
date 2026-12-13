@@ -13,8 +13,20 @@ public sealed class ViewPaneInfo
     public int Height { get; set; }
     public bool InputAllowed { get; set; }
 
-    /// <summary>画面を受け取ったことがあるか。</summary>
+    /// <summary>画面を受け取ったことがあるか(capture/1)。</summary>
     public bool HasFrame { get; set; }
+
+    /// <summary>このペインの表示の形式。vt/1 の接続でも、Tera Term のログを取っていないペインは capture/1。</summary>
+    public string Format { get; set; } = ViewFormats.Capture1;
+
+    /// <summary>vt/1 のペインの画面。最初の pane.snapshot が届くまでは null。</summary>
+    public ViewTerminal? Terminal { get; set; }
+
+    /// <summary>vt/1 で取りこぼして、pane.snapshot を待っているところ。</summary>
+    public bool WaitingSnapshot { get; set; }
+
+    /// <summary>文字の流れで描くペインか。</summary>
+    public bool IsVt => Format == ViewFormats.Vt1;
 }
 
 /// <summary>メッセージを受け取って、何が変わったか。</summary>
@@ -30,6 +42,8 @@ public enum ViewChange
     Frame,
     /// <summary>端末の出力が届いた(vt/1)。</summary>
     Output,
+    /// <summary>ペインの表示の形式が変わった(vt/1 と capture/1)。前の画面は捨てる。</summary>
+    FormatChanged,
     Paused,
     Resumed,
     Spotlight,
@@ -49,6 +63,7 @@ public sealed class ViewState
 {
     private readonly List<ViewPaneInfo> _panes = new();
     private readonly SeqTracker _seq = new();
+    private readonly SeqTracker _vtSeq = new();
 
     /// <summary>届いた順のペイン。</summary>
     public IReadOnlyList<ViewPaneInfo> Panes => _panes;
@@ -64,7 +79,8 @@ public sealed class ViewState
 
     public ViewPaneInfo? Find(string? id) => id == null ? null : _panes.FirstOrDefault(p => p.Id == id);
 
-    public ViewApplyResult Apply(ViewMessage m)
+    /// <summary>メッセージを当てはめる。バイナリで届いたときは中身も渡す(vt/1 の画面を作るのに使う)。</summary>
+    public ViewApplyResult Apply(ViewMessage m, ReadOnlyMemory<byte> payload = default)
     {
         switch (m.Type)
         {
@@ -79,6 +95,7 @@ public sealed class ViewState
                 p.Color = m.Color ?? p.Color;
                 p.Width = m.Width ?? p.Width;
                 p.Height = m.Height ?? p.Height;
+                if (isNew) p.Format = m.Format ?? ViewFormats.Capture1;
                 if (isNew) _panes.Add(p);
                 return new(isNew ? ViewChange.PaneAdded : ViewChange.PaneStyled, p.Id);
             }
@@ -88,6 +105,7 @@ public sealed class ViewState
                 if (p == null) return new(ViewChange.Ignored);
                 _panes.Remove(p);
                 _seq.Forget(p.Id);
+                _vtSeq.Forget(p.Id);
                 if (Spotlight == p.Id) Spotlight = null;
                 return new(ViewChange.PaneRemoved, p.Id);
             }
@@ -108,12 +126,36 @@ public sealed class ViewState
                 p.Color = m.Color ?? p.Color;
                 return new(ViewChange.PaneStyled, p.Id);
             }
-            case ViewMessageTypes.PaneFrame:
+            case ViewMessageTypes.PaneFormat:
+            {
+                var p = Find(m.Pane);
+                if (p == null || (m.Format != ViewFormats.Vt1 && m.Format != ViewFormats.Capture1)) return new(ViewChange.Ignored);
+                if (p.Format == m.Format) return new(ViewChange.Ignored, p.Id);
+                p.Format = m.Format;
+                p.Terminal = null;
+                p.WaitingSnapshot = false;
+                p.HasFrame = false;
+                _seq.Forget(p.Id);
+                _vtSeq.Forget(p.Id);
+                return new(ViewChange.FormatChanged, p.Id);
+            }
             case ViewMessageTypes.PaneSnapshot:
+            {
+                // vt/1 の画面全体。番号を使わないので、いつでも受け取って作り直し、次は seq + 1 を待つ。
+                var p = Find(m.Pane);
+                if (p == null || m.Seq == null || !p.IsVt) return new(ViewChange.Ignored);
+                var cols = m.Width ?? p.Terminal?.Screen.Cols ?? 80;
+                var rows = m.Height ?? p.Terminal?.Screen.Rows ?? 24;
+                p.Terminal = new ViewTerminal(cols, rows, m.AmbiguousWide == true, payload.Span);
+                p.WaitingSnapshot = false;
+                _vtSeq.Reset(p.Id, m.Seq.Value);
+                return new(ViewChange.Frame, p.Id);
+            }
+            case ViewMessageTypes.PaneFrame:
             {
                 // 画面全体が届いた。古い番号でなければ、そこから数え直す。
                 var p = Find(m.Pane);
-                if (p == null || m.Seq == null) return new(ViewChange.Ignored);
+                if (p == null || m.Seq == null || p.IsVt) return new(ViewChange.Ignored);
                 if (p.HasFrame && _seq.Accept(p.Id, m.Seq.Value) == SeqResult.Stale) return new(ViewChange.Ignored, p.Id);
                 _seq.Reset(p.Id, m.Seq.Value);
                 p.HasFrame = true;
@@ -124,14 +166,20 @@ public sealed class ViewState
             case ViewMessageTypes.PaneOutput:
             {
                 // 差分の流れ。番号が飛んだら取りこぼしたので送り直してもらう。
+                // 取りこぼしたあとは、pane.snapshot が届くまで捨てる(resync は 1 回だけ送る)。
                 var p = Find(m.Pane);
-                if (p == null || m.Seq == null) return new(ViewChange.Ignored);
-                return _seq.Accept(p.Id, m.Seq.Value) switch
+                if (p == null || m.Seq == null || !p.IsVt || p.Terminal == null || p.WaitingSnapshot) return new(ViewChange.Ignored, p?.Id);
+                switch (_vtSeq.Accept(p.Id, m.Seq.Value))
                 {
-                    SeqResult.InOrder => new(ViewChange.Output, p.Id),
-                    SeqResult.Gap => new(ViewChange.Ignored, p.Id, SendResync: true),
-                    _ => new(ViewChange.Ignored, p.Id),
-                };
+                    case SeqResult.InOrder:
+                        p.Terminal.Feed(payload.Span);
+                        return new(ViewChange.Output, p.Id);
+                    case SeqResult.Gap:
+                        p.WaitingSnapshot = true;
+                        return new(ViewChange.Ignored, p.Id, SendResync: true);
+                    default:
+                        return new(ViewChange.Ignored, p.Id);
+                }
             }
             case ViewMessageTypes.Paused:
                 Paused = true;
