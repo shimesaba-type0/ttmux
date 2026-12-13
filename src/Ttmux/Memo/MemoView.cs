@@ -28,6 +28,13 @@ internal sealed class MemoView : UserControl
     private readonly MemoTextBox _edit = new(readOnly: false);
     private readonly MemoTextBox _view = new(readOnly: true);
     private readonly LineGutter _gutter = new();
+    private readonly CheckBox _markdownToggle = new() { Text = "Markdown", AutoSize = true, Margin = new Padding(6, 6, 6, 0) };
+    private readonly CheckBox _previewToggle = new() { Text = "プレビュー", AutoSize = true, Checked = true, Margin = new Padding(0, 6, 6, 0), Visible = false };
+    private readonly Splitter _previewSplit = new() { Dock = DockStyle.Right, Width = 5, Visible = false, BackColor = Theme.Line };
+    private MarkdownPreview? _preview;
+    private bool _previewSized;
+    private Panel? _body;
+    private readonly System.Windows.Forms.Timer _previewTimer = new() { Interval = 300 };
     private readonly System.Windows.Forms.Timer _scrollWatch = new() { Interval = 100 };
     private (bool View, int First) _lastScroll = (false, -1);
     private int[] _viewStarts = { 0 };
@@ -65,6 +72,8 @@ internal sealed class MemoView : UserControl
         bar.Controls.Add(_onlyHits);
         bar.Controls.Add(_editToggle);
         bar.Controls.Add(_count);
+        bar.Controls.Add(_markdownToggle);
+        bar.Controls.Add(_previewToggle);
         var chipRow = new Panel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6, 0, 6, 2) };
         chipRow.Controls.Add(_chips);
 
@@ -73,6 +82,15 @@ internal sealed class MemoView : UserControl
         body.Controls.Add(_edit);
         body.Controls.Add(_map);
         body.Controls.Add(_gutter);
+        body.Controls.Add(_previewSplit);
+        _body = body;
+        body.Resize += (_, _) =>
+        {
+            // 見えないうちに作ったプレビューは、はじめて広さが決まったときに半分にする
+            if (_preview == null || _previewSized || body.Width < 400) return;
+            _previewSized = true;
+            _preview.Width = body.Width / 2;
+        };
         _view.Visible = false;
 
         Controls.Add(body);
@@ -97,7 +115,19 @@ internal sealed class MemoView : UserControl
             _saveTimer.Start();
             _filterTimer.Stop();
             _filterTimer.Start();
+            if (_preview is { Visible: true })
+            {
+                _previewTimer.Stop();
+                _previewTimer.Start();
+            }
         };
+        _previewTimer.Tick += (_, _) =>
+        {
+            _previewTimer.Stop();
+            _preview?.ShowMarkdown(_edit.Text);
+        };
+        _markdownToggle.CheckedChanged += (_, _) => SetMarkdown(_markdownToggle.Checked);
+        _previewToggle.CheckedChanged += (_, _) => UpdatePreview();
         _edit.KeyDown += OnEditKeyDown;
         _edit.VScroll += (_, _) => UpdateMapView();
         _view.VScroll += (_, _) => UpdateMapView();
@@ -121,6 +151,7 @@ internal sealed class MemoView : UserControl
 
         if (_follow != null)
         {
+            _markdownToggle.Visible = false;
             _edit.ReadOnly = true;
             _followTimer = new System.Windows.Forms.Timer { Interval = 1000 };
             _followTimer.Tick += (_, _) => ReadLog();
@@ -130,6 +161,7 @@ internal sealed class MemoView : UserControl
         else
         {
             LoadFile();
+            if (IsMarkdownPath(FilePath)) _markdownToggle.Checked = true; // .md のメモは Markdown で開く
         }
         ApplyLook();
     }
@@ -144,6 +176,7 @@ internal sealed class MemoView : UserControl
         if (_edit.WordWrap) _editStarts = Starts(_edit.Text);
         _gutter.Font = TextLook.Font;
         _gutter.Visible = TextLook.LineNumbers;
+        _preview?.ApplyLook();
         if (_view.Visible) Render();
         ScrollTo(Active, first);
         UpdateGutter();
@@ -216,8 +249,71 @@ internal sealed class MemoView : UserControl
         UpdateMapView();
     }
 
-    /// <summary>保存先のファイル。ログを追っているときは null。</summary>
-    public string? FilePath { get; }
+    /// <summary>保存先のファイル。ログを追っているときは null。Markdown にすると拡張子が .md になる。</summary>
+    public string? FilePath { get; private set; }
+
+    /// <summary>Markdown として書いているか。</summary>
+    public bool IsMarkdown => _markdownToggle.Checked;
+
+    private static bool IsMarkdownPath(string? path) =>
+        path != null && string.Equals(Path.GetExtension(path), ".md", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Markdown モードを切り替える。保存先の拡張子を .md / .txt に変えて、次に開いたときも同じモードになるようにする。
+    /// </summary>
+    private void SetMarkdown(bool on)
+    {
+        if (_markdownToggle.Checked != on)
+        {
+            _markdownToggle.Checked = on; // CheckedChanged からもう一度呼ばれる
+            return;
+        }
+        if (FilePath != null && IsMarkdownPath(FilePath) != on)
+        {
+            _dirty = true;
+            Save();
+            var target = FreePath(Path.ChangeExtension(FilePath, on ? ".md" : ".txt"));
+            try
+            {
+                if (File.Exists(FilePath)) File.Move(FilePath, target);
+                FilePath = target;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _note.Text = $"保存先の名前を変えられませんでした(モードは次に開いたときに戻ります): {ex.Message}";
+                _note.Visible = true;
+            }
+        }
+        _previewToggle.Visible = on;
+        UpdatePreview();
+    }
+
+    private static string FreePath(string path)
+    {
+        var stem = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path));
+        var ext = Path.GetExtension(path);
+        for (var i = 2; File.Exists(path); i++) path = $"{stem}-{i}{ext}";
+        return path;
+    }
+
+    /// <summary>Markdown でプレビューを出すときは右に並べる。</summary>
+    private void UpdatePreview()
+    {
+        var show = _markdownToggle.Checked && _previewToggle.Checked;
+        if (show && _preview == null && _body != null)
+        {
+            _previewSized = _body.Width >= 400;
+            _preview = new MarkdownPreview { Dock = DockStyle.Right, Width = Math.Max(200, _body.Width / 2) };
+            _body.Controls.Add(_preview); // 最後に足したものが一番外側(右端)に付く
+        }
+        if (_preview != null)
+        {
+            _preview.Visible = show;
+            if (show && _body != null && _body.Width > 0 && _preview.Width > _body.Width - 120) _preview.Width = Math.Max(120, _body.Width / 2);
+        }
+        _previewSplit.Visible = show;
+        if (show) _preview!.ShowMarkdown(_edit.Text);
+    }
 
     /// <summary>追っているログ(あれば)。</summary>
     public string? FollowingLog => _follow?.Path;
@@ -533,17 +629,29 @@ internal sealed class MemoView : UserControl
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add("すべて選択", null, (_, _) => box.SelectAll());
         m.Items.Add(new ToolStripSeparator());
+        var markdown = new ToolStripMenuItem("Markdown モード");
+        var preview = new ToolStripMenuItem("Markdown のプレビューを出す");
         var numbers = new ToolStripMenuItem("行番号を出す", null, (_, _) => TextLook.Update?.Invoke(s => s.MemoLineNumbers = !s.MemoLineNumbers));
         var wrap = new ToolStripMenuItem("右端で折り返す", null, (_, _) => TextLook.Update?.Invoke(s => s.MemoWordWrap = !s.MemoWordWrap));
         m.Items.Add(numbers);
         m.Items.Add(wrap);
+        m.Items.Add(new ToolStripSeparator());
+        m.Items.Add(markdown);
+        m.Items.Add(preview);
         m.Opening += (_, _) =>
         {
             cut.Visible = paste.Visible = !box.ReadOnly;
             numbers.Checked = TextLook.LineNumbers;
             wrap.Checked = TextLook.WordWrap;
             numbers.Enabled = wrap.Enabled = TextLook.Update != null;
+            var owner = box.Parent?.Parent as MemoView;
+            markdown.Visible = preview.Visible = owner is { _follow: null };
+            markdown.Checked = owner?._markdownToggle.Checked == true;
+            preview.Checked = owner?._previewToggle.Checked == true;
+            preview.Enabled = markdown.Checked;
         };
+        markdown.Click += (_, _) => { if (box.Parent?.Parent is MemoView v) v._markdownToggle.Checked = !v._markdownToggle.Checked; };
+        preview.Click += (_, _) => { if (box.Parent?.Parent is MemoView v) v._previewToggle.Checked = !v._previewToggle.Checked; };
         return m;
     }
 
@@ -553,6 +661,7 @@ internal sealed class MemoView : UserControl
         {
             Save();
             TextLook.Changed -= ApplyLook;
+            _previewTimer.Dispose();
             _scrollWatch.Dispose();
             _followTimer?.Dispose();
             _saveTimer.Dispose();

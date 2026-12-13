@@ -65,7 +65,7 @@ internal sealed partial class MainForm
         using var dlg = new OpenFileDialog
         {
             Title = "保存したメモを開く",
-            Filter = "メモ (*.txt)|*.txt|すべてのファイル (*.*)|*.*",
+            Filter = "メモ (*.txt;*.md)|*.txt;*.md|すべてのファイル (*.*)|*.*",
             InitialDirectory = _paths.MemoDir,
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
