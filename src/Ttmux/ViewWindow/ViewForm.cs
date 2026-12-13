@@ -12,7 +12,7 @@ namespace Ttmux.ViewWindow;
 /// </summary>
 internal sealed class ViewForm : Form
 {
-    private static readonly string[] Formats = { ViewFormats.Capture1 };
+    private static readonly string[] Formats = { ViewFormats.Vt1, ViewFormats.Capture1 };
     private readonly string _host;
     private readonly int _port;
     private readonly string _token;
@@ -178,10 +178,17 @@ internal sealed class ViewForm : Form
 
     private async Task HandleAsync(ViewFrame frame)
     {
-        var result = _state.Apply(frame.Message);
+        var result = _state.Apply(frame.Message, frame.Payload);
         if (result.SendResync && result.Pane != null) await SendResyncAsync(result.Pane);
         switch (result.Change)
         {
+            case ViewChange.FormatChanged when result.Pane != null:
+                // 前の形式の画面は捨てて、新しい形式の画面を待つ
+                _canvas.RemoveFrame(result.Pane);
+                break;
+            case ViewChange.Frame when frame.IsBinary && result.Pane != null && _state.Find(result.Pane) is { IsVt: true }:
+                _canvas.Invalidate();
+                break;
             case ViewChange.Frame when frame.IsBinary && result.Pane != null:
                 var bmp = await Task.Run(() => Decode(frame.Payload));
                 if (bmp == null)

@@ -76,6 +76,7 @@ public sealed class VtPaneFeed
             Format = ViewFormats.Vt1,
             Width = Screen.Cols,
             Height = Screen.Rows,
+            AmbiguousWide = Screen.AmbiguousWide ? true : null,
         };
         return (header, Encoding.UTF8.GetBytes(VtSnapshot.ToAnsi(Screen)));
     }

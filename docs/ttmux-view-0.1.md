@@ -112,7 +112,7 @@ view は `hello` の `formats` に、自分が描ける形式を並べます。�
 | `pane.style` | `pane`、`name`、`tab`、`color`(変わったものだけ) | 見出しが変わった |
 | `pane.frame` | `pane`、`seq`、`format`(`capture/1`)、`codec`(`png`)、`width`、`height` + 中身は絵 | ペインの画面(バイナリ) |
 | `pane.output` | `pane`、`seq`、`format`(`vt/1`) + 中身は端末の出力(UTF-8) | 端末の文字の流れ(バイナリ) |
-| `pane.snapshot` | `pane`、`seq`、`format`(`vt/1`)、`width`、`height` + 中身は画面全体を描くエスケープシーケンス(UTF-8) | 画面全体。view は画面を消して、この大きさで中身を描き直す(バイナリ) |
+| `pane.snapshot` | `pane`、`seq`、`format`(`vt/1`)、`width`、`height`、`ambiguousWide`(幅があいまいな文字を 2 桁で数えるとき `true`。無ければ 1 桁) + 中身は画面全体を描くエスケープシーケンス(UTF-8) | 画面全体。view は画面を消して、この大きさで中身を描き直す(バイナリ) |
 
 `pane.added` と `pane.resize` の `width` と `height` は、ペインのピクセルの大きさです(並べ方に使います)。`pane.frame` ではピクセル、`pane.snapshot` では端末の桁数と行数です。端末の桁数と行数が変わったときは、本体が `pane.snapshot` を送り直します。
 
