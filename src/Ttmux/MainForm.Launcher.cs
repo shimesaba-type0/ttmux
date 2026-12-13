@@ -107,8 +107,8 @@ internal sealed partial class MainForm
         }
         if (!File.Exists(_paths.HostsFile))
         {
-            JsonStore.Save(_paths.HostsFile, HostsFile.Sample());
-            SetHint("hosts.json の見本を作りました。書き換えて保存すると、次にランチャーを開いたときから使えます。");
+            JsonStore.Save(_paths.HostsFile, new HostsFile());
+            SetHint("hosts.json を作りました。書き方は README の「ホストとマクロの登録」を見てください。保存すると一覧に反映されます。");
         }
         OpenInEditor(_paths.HostsFile);
     }

@@ -107,6 +107,110 @@ public static class HostsEdit
         }
     }
 
+    /// <summary>
+    /// 名前でグループを消す。hosts.json のグループの欄に無く、ホストやマクロに書いてあるだけのグループも消せる。
+    /// 中のホストとマクロは「グループなし」へ移す。移した数を返す。
+    /// </summary>
+    public static int DeleteGroup(HostsFile file, string name)
+    {
+        var count = CountIn(file, name);
+        var group = FindGroup(file, name);
+        if (group != null)
+        {
+            DeleteGroup(file, group);
+            return count;
+        }
+        foreach (var (getGroup, setGroup, _, setSub) in Members(file))
+        {
+            if (!SameName(getGroup(), name)) continue;
+            setGroup(null);
+            setSub(null);
+        }
+        return count;
+    }
+
+    /// <summary>サブグループに入っているホストとマクロの数。</summary>
+    public static int CountInSub(HostsFile file, string groupName, string sub) =>
+        Members(file).Count(m => SameName(m.GetGroup(), groupName) && SameName(m.GetSub(), sub));
+
+    /// <summary>サブグループを消す。中のホストとマクロはグループの直下へ移す。移した数を返す。</summary>
+    public static int DeleteSub(HostsFile file, string groupName, string sub)
+    {
+        var group = FindGroup(file, groupName);
+        group?.Subs.RemoveAll(s => SameName(s, sub));
+        var moved = 0;
+        foreach (var (getGroup, _, getSub, setSub) in Members(file))
+        {
+            if (!SameName(getGroup(), groupName) || !SameName(getSub(), sub)) continue;
+            setSub(null);
+            moved++;
+        }
+        return moved;
+    }
+
+    /// <summary>サブグループの名前を変える。中のホストとマクロも付け替える。同じ名前がもうあれば理由を返す。</summary>
+    public static string? RenameSub(HostsFile file, string groupName, string oldName, string newName)
+    {
+        newName = newName.Trim();
+        if (newName.Length == 0) return "名前を入れてください。";
+        EnsureGroup(file, groupName, oldName);
+        var group = FindGroup(file, groupName)!;
+        if (group.Subs.Any(s => SameName(s, newName) && !SameName(s, oldName))) return $"「{newName}」というサブグループがもうあります。";
+        var i = group.Subs.FindIndex(s => SameName(s, oldName));
+        group.Subs[i] = newName;
+        foreach (var (getGroup, _, getSub, setSub) in Members(file))
+            if (SameName(getGroup(), groupName) && SameName(getSub(), oldName)) setSub(newName);
+        return null;
+    }
+
+    public static HostEnvironment? FindEnvironment(HostsFile file, string? name) =>
+        string.IsNullOrWhiteSpace(name) ? null : file.Environments.FirstOrDefault(e => string.Equals(e.Name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>その環境を使っているホストの数。</summary>
+    public static int CountEnvironment(HostsFile file, string name) =>
+        file.Hosts.Count(h => string.Equals(h.Env?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// 環境を作る(env が null)か、名前と色を変える。名前を変えたら、使っているホストも付け替える。
+    /// 同じ名前がもうあれば理由を返して何も変えない。
+    /// </summary>
+    public static string? SaveEnvironment(HostsFile file, HostEnvironment? env, string name, string fg, string bg)
+    {
+        name = name.Trim();
+        if (name.Length == 0) return "名前を入れてください。";
+        var clash = FindEnvironment(file, name);
+        if (clash != null && !ReferenceEquals(clash, env)) return $"「{clash.Name}」という環境がもうあります。";
+        if (env == null)
+        {
+            file.Environments.Add(new HostEnvironment { Name = name, Fg = fg, Bg = bg });
+            return null;
+        }
+        var oldName = env.Name;
+        env.Name = name;
+        env.Fg = fg;
+        env.Bg = bg;
+        foreach (var h in file.Hosts)
+            if (string.Equals(h.Env?.Trim(), oldName.Trim(), StringComparison.OrdinalIgnoreCase)) h.Env = name;
+        return null;
+    }
+
+    /// <summary>環境を消す。使っていたホストは環境なしにする(ホスト自身の色は残る)。付け替えた数を返す。</summary>
+    public static int DeleteEnvironment(HostsFile file, HostEnvironment env)
+    {
+        file.Environments.Remove(env);
+        var cleared = 0;
+        foreach (var h in file.Hosts)
+        {
+            if (!string.Equals(h.Env?.Trim(), env.Name.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
+            h.Env = null;
+            cleared++;
+        }
+        return cleared;
+    }
+
+    private static bool SameName(string? a, string? b) =>
+        a != null && b != null && string.Equals(a.Trim(), b.Trim(), StringComparison.CurrentCultureIgnoreCase);
+
     /// <summary>グループに入っているホストとマクロの数。</summary>
     public static int CountIn(HostsFile file, string groupName) =>
         file.Hosts.Count(h => string.Equals(h.Group, groupName, StringComparison.CurrentCultureIgnoreCase))

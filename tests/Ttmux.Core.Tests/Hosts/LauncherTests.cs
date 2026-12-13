@@ -9,7 +9,7 @@ public class LauncherTests
 
     private static List<LaunchItem> Items()
     {
-        var file = HostsFile.Sample();
+        var file = TestHosts.Sample();
         var macros = new[]
         {
             Path.Combine(Folder, "web01-prod.ttl"),
@@ -86,7 +86,7 @@ public class LauncherTests
         try
         {
             var f = Path.Combine(dir, "hosts.json");
-            JsonStore.Save(f, HostsFile.Sample());
+            JsonStore.Save(f, TestHosts.Sample());
             var r = JsonStore.Load<HostsFile>(f);
             Assert.Equal(3, r.Hosts.Count);
             Assert.Equal("本番", r.Environments[0].Name);
