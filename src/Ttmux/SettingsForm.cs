@@ -43,6 +43,7 @@ internal sealed class SettingsForm : Form
         Text = "設定";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
+        AppIcon.ApplyTo(this); // タスクバーにボタンが出るのでアイコンを揃える
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;

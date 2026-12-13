@@ -12,6 +12,7 @@ internal sealed class ViewInfoForm : Form
         Text = "view の接続先と合言葉";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
+        AppIcon.ApplyTo(this); // タスクバーにボタンが出るのでアイコンを揃える
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;

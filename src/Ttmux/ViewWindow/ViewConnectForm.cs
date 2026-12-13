@@ -14,6 +14,7 @@ internal sealed class ViewConnectForm : Form
         Text = "ttmux view: つなぎ先";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
+        AppIcon.ApplyTo(this); // タスクバーにボタンが出るのでアイコンを揃える
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;

@@ -12,10 +12,16 @@
     <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
     <ApplicationDefaultFont>Yu Gothic UI, 9pt</ApplicationDefaultFont>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- exe のアイコン(エクスプローラー・タスクバー)。原画は assets/icon/ -->
+    <ApplicationIcon>Assets\ttmux.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <!-- メモの Markdown のプレビュー。ランタイムは Windows に入っている Edge WebView2 を使う -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 画面のタイトルバー用に同じ .ico を埋め込む(Ui/AppIcon.cs が読む) -->
+    <EmbeddedResource Include="Assets\ttmux.ico" LogicalName="Ttmux.Assets.ttmux.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ttmux.Core\Ttmux.Core.csproj" />
