@@ -1,5 +1,6 @@
 using System.Text;
 using Ttmux.Core.Macro;
+using Ttmux.Core.Text;
 
 namespace Ttmux.Ui;
 
@@ -26,46 +27,28 @@ internal static class TtlRtf
     public static string Build(IReadOnlyList<string> lines)
     {
         var sb = new StringBuilder(lines.Sum(l => l.Length) * 2 + 512);
-        sb.Append(@"{\rtf1\ansi\deff0{\fonttbl{\f0\fmodern\fcharset0 Consolas;}{\f1\fnil\fcharset128 MS Gothic;}}");
+        sb.Append(RtfText.Header(TextLook.FontName));
         sb.Append(@"{\colortbl ;");
-        foreach (var (_, c, _) in Styles) sb.Append($@"\red{c.R}\green{c.G}\blue{c.B};");
-        sb.Append(@"\red160\green166\blue173;}");
-        sb.Append(@"\f0\fs20 ");
+        foreach (var (kind, c, _) in Styles) sb.Append(RtfText.ColorEntry(TextLook.ToRgb(kind == TtlKind.Text ? TextLook.Fore : c)));
+        sb.Append(RtfText.ColorEntry(TextLook.ToRgb(TextLook.Mix(TextLook.Back, TextLook.Fore, 0.45)))).Append('}');
+        sb.Append(RtfText.FontSize(TextLook.Font.SizeInPoints));
 
         var width = lines.Count.ToString().Length;
         var tokens = TtlTokenizer.Tokenize(lines);
         for (var n = 0; n < lines.Count; n++)
         {
             sb.Append($@"\cf{LineNumberColor}\b0 ");
-            Escape(sb, (n + 1).ToString().PadLeft(width) + "  ");
+            RtfText.Escape(sb, (n + 1).ToString().PadLeft(width) + "  ");
             var line = lines[n];
             foreach (var t in tokens[n])
             {
                 var style = Array.FindIndex(Styles, s => s.Kind == t.Kind);
                 sb.Append($@"\cf{style + 1}{(Styles[style].Bold ? @"\b" : @"\b0")} ");
-                Escape(sb, line.Substring(t.Start, t.Length));
+                RtfText.Escape(sb, line.Substring(t.Start, t.Length));
             }
             sb.Append(@"\par").Append('\n');
         }
         sb.Append('}');
         return sb.ToString();
-    }
-
-    private static void Escape(StringBuilder sb, string text)
-    {
-        foreach (var ch in text)
-        {
-            switch (ch)
-            {
-                case '\\': sb.Append(@"\\"); break;
-                case '{': sb.Append(@"\{"); break;
-                case '}': sb.Append(@"\}"); break;
-                case '\t': sb.Append(@"\tab "); break;
-                default:
-                    if (ch < 0x80) sb.Append(ch);
-                    else sb.Append(@"\u").Append((short)ch).Append('?');
-                    break;
-            }
-        }
     }
 }

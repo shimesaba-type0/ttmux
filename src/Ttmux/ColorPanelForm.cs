@@ -24,7 +24,7 @@ internal sealed class ColorPanelForm : Form
     private readonly TrackBar[] _bars = new TrackBar[3];
     private readonly Label[] _values = new Label[3];
 
-    public ColorPanelForm(string paneName, ColorPair start, IEnumerable<ColorPair> envColors, List<string> myColors)
+    public ColorPanelForm(string paneName, ColorPair start, IEnumerable<ColorPair> envColors, List<string> myColors, bool teraTermSetup = true)
     {
         _original = _current = start;
         _myColors = myColors;
@@ -70,7 +70,7 @@ internal sealed class ColorPanelForm : Form
         var actions = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 6, 0, 0) };
         actions.Controls.Add(SmallButton("マイ配色に保存", (_, _) => SaveMine()));
         actions.Controls.Add(SmallButton("開いたときの色に戻す", (_, _) => SetCurrent(_original)));
-        actions.Controls.Add(SmallButton("Tera Term の色設定…", (_, _) => OpenTeraTermSetup?.Invoke()));
+        if (teraTermSetup) actions.Controls.Add(SmallButton("Tera Term の色設定…", (_, _) => OpenTeraTermSetup?.Invoke()));
 
         var hint = new Label
         {
