@@ -55,12 +55,21 @@ view                                 本体
 
 ## 表示の形式
 
-view は `hello` の `formats` に、自分が描ける形式を並べます。本体は自分の優先順で、view も描けるものを 1 つ選び、`welcome` の `format` で知らせます。
+view は `hello` の `formats` に、自分が描ける形式を並べます。本体は自分の優先順で、view も描けるものを 1 つ選び、`welcome` の `format` で知らせます。本体の優先順は `vt/1`、`capture/1` です。
+
+`welcome` で `vt/1` を選んだ接続では、ペインごとに形式が違います。
+
+- 文字の流れは Tera Term のログから作るので、`vt/1` で送るのはログを取っているペインだけです。ログを取っていないペインは `capture/1` の絵で送ります。
+- そのため `vt/1` の view は `capture/1` も描けなければなりません(`formats` に両方を並べます)。
+- `pane.added` の `format` が、そのペインの最初の形式です(無ければ `capture/1`)。
+- あとからログを取り始めた・やめたときは、本体が `pane.format` で知らせます。
+
+`capture/1` を選んだ接続には、すべてのペインを絵で送ります。
 
 | 形式 | 中身 | 状態 |
 |---|---|---|
 | `capture/1` | ペインの画面を絵(PNG)で送る。`pane.frame` が届くたびに絵を差し替える | 最初に作る |
-| `vt/1` | 端末の文字の流れ(エスケープシーケンスを含む)を送る。view が端末として描く | 将来 |
+| `vt/1` | 端末の文字の流れ(エスケープシーケンスを含む)を送る。view が端末として描く。Tera Term がログを取っているペインだけ。ほかのペインは `capture/1` で送る | 作った |
 
 ## メッセージ
 
@@ -96,15 +105,18 @@ view は `hello` の `formats` に、自分が描ける形式を並べます。�
 
 | type | 項目 | 意味 |
 |---|---|---|
-| `pane.added` | `pane`、`name`(ホスト名など)、`tab`(本体側のタブ名)、`color`(見出しの色 `#rrggbb`)、`width`、`height` | view に出すペインが増えた |
+| `pane.added` | `pane`、`name`(ホスト名など)、`tab`(本体側のタブ名)、`color`(見出しの色 `#rrggbb`)、`width`、`height`、`format`(`vt/1` の接続だけ) | view に出すペインが増えた |
+| `pane.format` | `pane`、`format` | そのペインの形式が変わった(`vt/1` の接続だけ)。`vt/1` になったときは続けて `pane.snapshot` が来る。`capture/1` に戻ったときは続けて `pane.frame` が来る |
 | `pane.removed` | `pane` | view から外した |
 | `pane.resize` | `pane`、`width`、`height` | 大きさが変わった |
 | `pane.style` | `pane`、`name`、`tab`、`color`(変わったものだけ) | 見出しが変わった |
 | `pane.frame` | `pane`、`seq`、`format`(`capture/1`)、`codec`(`png`)、`width`、`height` + 中身は絵 | ペインの画面(バイナリ) |
-| `pane.output` | `pane`、`seq`、`format`(`vt/1`) + 中身は端末の出力 | 端末の文字の流れ(将来、バイナリ) |
-| `pane.snapshot` | `pane`、`seq`、`format`(`vt/1`)、`width`、`height` + 中身は画面全体 | 送り直し用の画面全体(将来、バイナリ) |
+| `pane.output` | `pane`、`seq`、`format`(`vt/1`) + 中身は端末の出力(UTF-8) | 端末の文字の流れ(バイナリ) |
+| `pane.snapshot` | `pane`、`seq`、`format`(`vt/1`)、`width`、`height` + 中身は画面全体を描くエスケープシーケンス(UTF-8) | 画面全体。view は画面を消して、この大きさで中身を描き直す(バイナリ) |
 
-`width` と `height` は、`capture/1` ではピクセル、`vt/1` では桁数と行数です。
+`pane.added` と `pane.resize` の `width` と `height` は、ペインのピクセルの大きさです(並べ方に使います)。`pane.frame` ではピクセル、`pane.snapshot` では端末の桁数と行数です。端末の桁数と行数が変わったときは、本体が `pane.snapshot` を送り直します。
+
+`pane.snapshot` の中身は、画面を消した端末に流すと同じ画面になるエスケープシーケンスです。主画面と代替画面(全画面のエディターなど)、カーソルの位置、スクロールの範囲、色、行末で折り返すかどうか、題名を含みます。
 
 ### 入力
 
@@ -123,10 +135,13 @@ view は `hello` の `formats` に、自分が描ける形式を並べます。�
 ## 通し番号(seq)
 
 - 表示のメッセージ(`pane.frame`、`pane.output`、`pane.snapshot`)には、ペインごとの通し番号 `seq` が付きます。1 から始まり、1 ずつ増えます。
-- `pane.frame` と `pane.snapshot` は画面全体なので、番号が飛んでいてもそのまま描き、その番号から数え直します。もう見た番号のものは捨てます。
+- `pane.frame` は画面全体なので、番号が飛んでいてもそのまま描き、その番号から数え直します。もう見た番号のものは捨てます。
+- `pane.snapshot` は番号を使いません。`seq` は、その画面に含まれている最後の `pane.output` の番号です(まだ無ければ 0)。view は `pane.snapshot` をいつでも受け取って描き、次は `seq` + 1 の `pane.output` を待ちます。
 - `pane.output` は前からの続きなので、前の番号 + 1 でないものを受け取ったら、取りこぼしたとみなして捨て、`resync {pane}` を送ります。
+- `pane.frame` と `pane.output` の番号は別々に数えます。
 - `capture/1` の本体は、画面が前と変わっていなければ `pane.frame` を送りません。view がつながったとき、一時停止から再開したときは、変わっていなくても各ペインの画面を 1 枚ずつ送ります。
-- 本体は `resync` を受け取ったら、そのペインの画面全体を送り直します(`capture/1` では次の `pane.frame`、`vt/1` では `pane.snapshot`)。
+- 本体は `resync` を受け取ったら、そのペインの画面全体を送り直します(`capture/1` では次の `pane.frame`、`vt/1` では `resync` を送ってきた view にだけ `pane.snapshot`)。
+- view がつながったとき、一時停止から再開したときも、`vt/1` のペインは `pane.snapshot` を送ります。一時停止中も本体は画面の写しを進めておき、再開のときにいまの画面を送ります。
 
 ## バイナリのメッセージ
 

@@ -261,6 +261,7 @@ internal sealed partial class MainForm
     private void OnViewSessionStarted(ViewSession session)
     {
         var greeting = _viewShare.Greeting();
+        MarkGreetingFormats(session, greeting);
         QueueView(async () =>
         {
             foreach (var m in greeting) await session.SendAsync(m);
@@ -379,7 +380,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>本体が送れる表示の形式(優先順)。</summary>
-    private static IReadOnlyList<string> ViewFormatsOffered() => new[] { ViewFormats.Capture1 };
+    private static IReadOnlyList<string> ViewFormatsOffered() => new[] { ViewFormats.Vt1, ViewFormats.Capture1 };
 
     // 画面の取り込み(MainForm.ViewCapture.cs)と入力の受け付けで中身を書く。
     partial void OnViewSetup();

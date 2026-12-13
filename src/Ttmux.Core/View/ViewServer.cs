@@ -69,6 +69,20 @@ public sealed class ViewServer : IAsyncDisposable
     public Task BroadcastBinaryAsync(ViewMessage header, ReadOnlyMemory<byte> payload) =>
         Task.WhenAll(Sessions.Select(s => SendOrDropAsync(s, c => c.SendBinaryAsync(header, payload, _stop.Token))));
 
+    /// <summary>条件に合う view にだけ送る(表示の形式が view ごとに違うとき)。</summary>
+    public Task BroadcastAsync(ViewMessage message, Func<ViewSession, bool> where) =>
+        Task.WhenAll(Sessions.Where(where).Select(s => SendOrDropAsync(s, c => c.SendAsync(message, _stop.Token))));
+
+    public Task BroadcastBinaryAsync(ViewMessage header, ReadOnlyMemory<byte> payload, Func<ViewSession, bool> where) =>
+        Task.WhenAll(Sessions.Where(where).Select(s => SendOrDropAsync(s, c => c.SendBinaryAsync(header, payload, _stop.Token))));
+
+    /// <summary>1 つの view にだけ送る。送れなければその view を切る。</summary>
+    public static Task SendToAsync(ViewSession session, ViewMessage message) =>
+        SendOrDropAsync(session, c => c.SendAsync(message, session.Cancel));
+
+    public static Task SendBinaryToAsync(ViewSession session, ViewMessage header, ReadOnlyMemory<byte> payload) =>
+        SendOrDropAsync(session, c => c.SendBinaryAsync(header, payload, session.Cancel));
+
     private static async Task SendOrDropAsync(ViewSession s, Func<ViewConnection, Task> send)
     {
         try

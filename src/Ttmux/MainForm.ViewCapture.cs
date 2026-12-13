@@ -10,6 +10,7 @@ namespace Ttmux;
 /// <summary>
 /// view に送っているペインの画面を取り込んで、PNG の pane.frame(capture/1)で送る。
 /// 中身が変わったときだけ送り、一時停止中と、つながっている view がないときは取り込まない。
+/// 文字の流れ(vt/1)で受け取っている view には送らない(MainForm.ViewVt.cs)。
 /// </summary>
 internal sealed partial class MainForm
 {
@@ -22,18 +23,33 @@ internal sealed partial class MainForm
         _captureTimer.Tick += (_, _) => CaptureViewFrames();
         _captureTimer.Start();
         FormClosed += (_, _) => _captureTimer.Stop();
+        SetupVt();
     }
 
-    partial void OnViewResumed() => _viewFrames.Force(SentPaneIds());
+    partial void OnViewResumed()
+    {
+        _viewFrames.Force(SentPaneIds());
+        ResendVtSnapshots();
+    }
 
-    partial void OnViewSessionGreeted(ViewSession session) => _viewFrames.Force(SentPaneIds());
+    partial void OnViewSessionGreeted(ViewSession session)
+    {
+        _viewFrames.Force(SentPaneIds());
+        SendVtSnapshots(session, _viewShare.Panes);
+    }
 
     partial void OnViewResync(ViewSession session, PaneView pane)
     {
-        if (_viewShare.IdOf(pane) is { } id) _viewFrames.Force(id);
+        if (_viewShare.IdOf(pane) is not { } id) return;
+        if (IsVtFor(session, id)) SendVtSnapshots(session, new[] { pane });
+        else _viewFrames.Force(id);
     }
 
-    partial void OnViewPaneRemoving(string id) => _viewFrames.Forget(id);
+    partial void OnViewPaneRemoving(string id)
+    {
+        _viewFrames.Forget(id);
+        ForgetVt(id);
+    }
 
     private List<string> SentPaneIds() =>
         _viewShare.Panes.Select(p => _viewShare.IdOf(p)).OfType<string>().ToList();
@@ -57,7 +73,7 @@ internal sealed partial class MainForm
             if (window == null) continue;
             foreach (var pane in group)
             {
-                if (_viewShare.IdOf(pane) is not { } id) continue;
+                if (_viewShare.IdOf(pane) is not { } id || !AnyCaptureViewFor(id)) continue;
                 var r = pane.Host.RectangleToScreen(pane.Host.ClientRectangle);
                 r.Offset(-origin.X, -origin.Y);
                 r.Intersect(new Rectangle(Point.Empty, window.Size));
@@ -92,7 +108,7 @@ internal sealed partial class MainForm
                 }
                 if (png.Length > ViewProtocol.MaxBinaryBytes) continue;
                 var header = _viewFrames.Header(id, image.Width, image.Height);
-                sends.Add(QueueView(() => server.BroadcastBinaryAsync(header, png)));
+                sends.Add(QueueView(() => server.BroadcastBinaryAsync(header, png, s => !IsVtFor(s, id))));
             }
         }
         await Task.WhenAll(sends);
