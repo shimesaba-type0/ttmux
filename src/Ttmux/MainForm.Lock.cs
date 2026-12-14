@@ -146,7 +146,7 @@ internal sealed partial class MainForm
     {
         if (_viewServer == null || _viewShare.Count == 0) return;
         _viewPanesBeforeLock.AddRange(_viewShare.Panes);
-        foreach (var p in _viewPanesBeforeLock) QueueViewMessages(_viewShare.Remove(p));
+        foreach (var p in _viewPanesBeforeLock) RemoveFromView(p);
         UpdateViewMarks();
     }
 

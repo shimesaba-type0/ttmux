@@ -60,6 +60,13 @@ internal sealed partial class MainForm
         var input = Item("view からの入力を許可", PrefixAction.ViewInput, () => ToggleViewInput(pane), enabled: sent);
         input.Checked = _viewShare.IsInputAllowed(pane);
         menu.Items.Add(input);
+        menu.Items.Add(new ToolStripMenuItem("view に送るログを指定…", null, (_, _) => PickVtLog(pane))
+        {
+            Enabled = sent,
+            ToolTipText = "Tera Term のログが自動で見つからないときに選びます。選んだログから文字で view に送ります。",
+        });
+        if (HasManualVtLog(pane))
+            menu.Items.Add(new ToolStripMenuItem("ログの指定をやめる(自動で探す)", null, (_, _) => ClearVtLog(pane)));
         var pause = Item("view を一時停止", PrefixAction.ViewPause, () => ToggleViewPause(), enabled: _viewShare.Count > 0);
         pause.Checked = _viewShare.Paused;
         menu.Items.Add(pause);

@@ -15,6 +15,8 @@ namespace Ttmux;
 internal sealed partial class MainForm
 {
     private readonly Dictionary<PaneView, VtPaneFeed> _vtFeeds = new();
+    /// <summary>右クリックで手で指定したログ。指定したペインは自動では探さない。</summary>
+    private readonly Dictionary<PaneView, string> _vtManualLogs = new();
     private readonly System.Windows.Forms.Timer _vtPumpTimer = new() { Interval = 100 };
     private readonly System.Windows.Forms.Timer _vtFindTimer = new() { Interval = 2000 };
     private volatile ImmutableHashSet<string> _vtIds = ImmutableHashSet<string>.Empty;
@@ -58,7 +60,8 @@ internal sealed partial class MainForm
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                StopVt(pane, "ログを読めなくなりました");
+                var manual = _vtManualLogs.Remove(pane);
+                StopVt(pane, manual ? "指定したログを読めなくなったので、指定をやめました" : "ログを読めなくなりました");
                 continue;
             }
             if (text.Length == 0 || _viewShare.Paused) continue;
@@ -74,6 +77,7 @@ internal sealed partial class MainForm
     private void FindVtLogs()
     {
         if (_vtFinding || _viewServer == null) return;
+        foreach (var gone in _vtManualLogs.Keys.Where(p => p.IsDisposed).ToList()) _vtManualLogs.Remove(gone);
         ResizeVtFeeds();
         var panes = _viewShare.Panes.Where(p => !p.IsDisposed && p.Host.HasChild).ToList();
         if (panes.Count == 0 || (!AnyVtView && _vtFeeds.Count == 0)) return;
@@ -110,6 +114,16 @@ internal sealed partial class MainForm
         foreach (var (pane, pid) in pids)
         {
             if (pane.IsDisposed || !_viewShare.Contains(pane)) continue;
+            _vtFeeds.TryGetValue(pane, out var current);
+            if (_vtManualLogs.TryGetValue(pane, out var manual))
+            {
+                // 手で指定したログは、view から外して戻したとき(ロックのあとなど)にも使い直す。
+                if (current != null && string.Equals(current.LogPath, manual, StringComparison.OrdinalIgnoreCase)) continue;
+                if (StartVt(pane, manual)) continue;
+                // 開けなければ指定をやめて自動で探すのに戻す(2 秒ごとに開き直し続けない)。
+                _vtManualLogs.Remove(pane);
+                SetHint($"{pane.PaneName}: 指定したログ({Path.GetFileName(manual)})を開けないので、指定をやめました。ログは自動で探します。");
+            }
             written.TryGetValue(pid, out var files);
             var log = files == null ? null : TeraTermLogPick.Choose(files, logFolder, File.GetLastWriteTimeUtc);
             _vtFeeds.TryGetValue(pane, out var feed);
@@ -123,10 +137,10 @@ internal sealed partial class MainForm
         }
     }
 
-    /// <summary>このペインを文字の流れに切り替える(ログが変わったときは読み直す)。</summary>
-    private void StartVt(PaneView pane, string log)
+    /// <summary>このペインを文字の流れに切り替える(ログが変わったときは読み直す)。読めなければ false。</summary>
+    private bool StartVt(PaneView pane, string log)
     {
-        if (_viewShare.IdOf(pane) is not { } id || _viewServer is not { } server) return;
+        if (_viewShare.IdOf(pane) is not { } id || _viewServer is not { } server) return false;
         var (cols, rows) = GridOf(pane);
         VtPaneFeed feed;
         try
@@ -135,7 +149,7 @@ internal sealed partial class MainForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return;
+            return false;
         }
         var wasVt = _vtFeeds.ContainsKey(pane);
         _vtFeeds[pane] = feed;
@@ -148,6 +162,41 @@ internal sealed partial class MainForm
             await server.BroadcastBinaryAsync(header, payload, s => s.Format == ViewFormats.Vt1);
         });
         SetHint($"{pane.PaneName} は Tera Term のログ({Path.GetFileName(log)})から文字で view に送ります。");
+        return true;
+    }
+
+    private bool HasManualVtLog(PaneView pane) => _vtManualLogs.ContainsKey(pane);
+
+    /// <summary>
+    /// 右クリックの「view に送るログを指定…」。自動で見つからないとき(Tera Term を管理者で動かしているなど)や、
+    /// 違うログを選んでしまうときに、このペインのログを手で選ぶ。選んだあとは自動では探さない。
+    /// </summary>
+    private void PickVtLog(PaneView pane)
+    {
+        if (!_viewShare.Contains(pane))
+        {
+            SetHint("view に送っていないペインです。先に view に送ってください。");
+            return;
+        }
+        var log = AskLogFile(pane, "view に送るログを選ぶ");
+        if (log == null) return;
+        _vtManualLogs[pane] = log;
+        if (!StartVt(pane, log))
+        {
+            _vtManualLogs.Remove(pane);
+            SetHint($"{Path.GetFileName(log)} を読めませんでした。別のログを選んでください。");
+            return;
+        }
+        if (!AnyVtView) SetHint($"{pane.PaneName} のログを {Path.GetFileName(log)} にしました。文字で描ける view がつながると、文字で送ります。");
+    }
+
+    /// <summary>手で指定したログをやめて、自動で探すのに戻す。</summary>
+    private void ClearVtLog(PaneView pane)
+    {
+        if (!_vtManualLogs.Remove(pane)) return;
+        StopVt(pane, null);
+        SetHint($"{pane.PaneName} のログの指定をやめました。ログは自動で探します。");
+        FindVtLogs();
     }
 
     /// <summary>このペインを絵に戻す。</summary>
