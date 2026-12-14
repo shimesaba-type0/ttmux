@@ -12,6 +12,14 @@ mux は multiplexer(多重化装置)の略で、tmux(terminal multiplexer)への
 
 作っている途中です。機能ごとの予定は [issue](https://github.com/shimesaba-type0/ttmux/issues) にあります。
 
+## 画面イメージ
+
+![ttmux のメイン画面](docs/screens/01-main.svg)
+
+左にホストとマクロの一覧、上にツールバーとタブ、真ん中に Tera Term のペインが並びます。選択中のペインは青い太枠と ▶ の付いた見出しで分かります。図の番号の意味と、ランチャー・メモ・色のパネル・設定・ロック・view ウィンドウなど各画面の説明は [docs/screens.md](docs/screens.md) にあります。
+
+この図は実際のスクリーンショットではなく、`src/Ttmux` のフォームのコードから起こしたイメージ図です。フォントや細かい位置は実際の画面と違います。図は [docs/screens/make_screens.py](docs/screens/make_screens.py) で作っています。
+
 ## 動かし方
 
 1. [リリース](https://github.com/shimesaba-type0/ttmux/releases) から `ttmux-<バージョン>-win-x64.zip`(例: `ttmux-0.1.1.7-win-x64.zip`)をダウンロードして展開する。リリースがまだ無いときや最新の main を試すときは、[Actions](https://github.com/shimesaba-type0/ttmux/actions/workflows/build.yml) の最新の成功した実行を開き、成果物 `ttmux-<版>-win-x64`(例: `ttmux-0.1.1.95-win-x64`)をダウンロードする。版の 4 桁目はビルド番号で、ビルドごとに上がるので、名前でどのビルドか見分けられる
@@ -147,6 +155,8 @@ macro  show-run-all.ttl
 | `src/Ttmux.Core` | 画面に依存しない処理(設定、トリガー判定、レイアウト計算、絞り込みなど) |
 | `tests/Ttmux.Core.Tests` | `Ttmux.Core` のテスト(xUnit) |
 | `docs/ttmux-view-0.1.md` | 本体と view ウィンドウの間の通信の約束(ttmux-view/0.1) |
+| `docs/screens.md` | 画面ごとの説明 |
+| `docs/screens` | 画面イメージの図(SVG)と、図を作るスクリプト `make_screens.py` |
 
 ビルドとテストは GitHub Actions(windows-latest)で行います。
 

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc">
+<title id="title">メモのタブ(多段の絞り込み)</title>
+<desc id="desc">装置の出力を貼ったメモを、3 段で絞り込んだ画面。1 段目 GigabitEthernet1/0/3、2 段目 changed state、3 段目 LINEPROTO を除外。段ごとの色で一致したところを塗り、右のミニマップにも同じ色で出す。</desc>
+<rect width="1120" height="640" fill="#E6E9ED"/>
+<rect x="17" y="19" width="1092" height="604" fill="#000" rx="8" opacity="0.05"/>
+<rect x="19" y="21" width="1088" height="600" fill="#000" rx="6" opacity="0.06"/>
+<rect x="21" y="23" width="1084" height="596" fill="#000" rx="4" opacity="0.08"/>
+<rect x="20" y="20" width="1080" height="592" fill="#FFFFFF" stroke="#9AA3AD" stroke-width="1" rx="6"/>
+<rect x="21" y="21" width="1078" height="32" fill="#F3F3F3" rx="5"/>
+<rect x="21" y="48" width="1078" height="5" fill="#F3F3F3"/>
+<g transform="translate(30,28) scale(1)"><rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#1e2a4a" stroke="#4a62a0"/><polyline points="3.5,4.5 6.5,8 3.5,11.5" fill="none" stroke="#5eead4" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="4" width="5" height="2" rx="1" fill="#ffffff"/><rect x="8" y="7" width="5" height="2" rx="1" fill="#f5b84b"/><rect x="8" y="10" width="5" height="2" rx="1" fill="#ff8a65"/></g>
+<text x="54" y="40.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ttmux</text>
+<line x1="980" y1="36" x2="990" y2="36" stroke="#1F2328" stroke-width="1"/>
+<rect x="1026" y="31" width="10" height="10" fill="none" stroke="#1F2328" stroke-width="1"/>
+<line x1="1072.5" y1="31.5" x2="1081.5" y2="40.5" stroke="#1F2328" stroke-width="1.1"/>
+<line x1="1072.5" y1="40.5" x2="1081.5" y2="31.5" stroke="#1F2328" stroke-width="1.1"/>
+<rect x="21" y="53" width="1078" height="26" fill="#F0F0F0"/>
+<line x1="21" y1="78.5" x2="1099" y2="78.5" stroke="#DADADA" stroke-width="1"/>
+<text x="33" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">トリガー</text>
+<text x="95" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ランチャー</text>
+<text x="169" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">マクロから開く…</text>
+<text x="279" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ 空のタブ</text>
+<text x="359.72" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ メモ</text>
+<text x="416.44" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">登録</text>
+<polygon points="443.94,64 450.94,64 447.44,68.5" fill="#6A737D"/>
+<line x1="461.44" y1="58" x2="461.44" y2="74" stroke="#BDBDBD" stroke-width="1"/>
+<text x="472.44" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">並べ方: メイン+サブ</text>
+<polygon points="592.1,64 599.1,64 595.6,68.5" fill="#6A737D"/>
+<text x="612.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">番号</text>
+<text x="650.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">探す</text>
+<text x="688.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">一時最大化</text>
+<line x1="759.6" y1="58" x2="759.6" y2="74" stroke="#BDBDBD" stroke-width="1"/>
+<text x="770.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">view</text>
+<polygon points="800.98,64 807.98,64 804.48,68.5" fill="#6A737D"/>
+<text x="1061" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">設定</text>
+<text x="1001" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ロック</text>
+<polygon points="1040.5,64 1047.5,64 1044,68.5" fill="#6A737D"/>
+<rect x="21" y="79" width="1078" height="32" fill="#F4F5F7"/>
+<rect x="27" y="83" width="100.16" height="28" fill="#F4F5F7"/>
+<rect x="27" y="83" width="100.16" height="2" fill="#2F6FB8"/>
+<text x="39" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">1  メイン</text>
+<text x="114.16" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="128.16" y="83" width="112.16" height="28" fill="#F4F5F7"/>
+<rect x="128.16" y="83" width="112.16" height="2" fill="#2F6FB8"/>
+<text x="140.16" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">2  検証環境</text>
+<text x="227.32" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="241.32" y="83" width="88.16" height="28" fill="#FFFFFF"/>
+<line x1="241.32" y1="83" x2="241.32" y2="111" stroke="#D5D9DF" stroke-width="1"/>
+<line x1="329.48" y1="83" x2="329.48" y2="111" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="241.32" y="83" width="88.16" height="3" fill="#7B8794"/>
+<text x="253.32" y="101.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">3  メモ</text>
+<text x="316.48" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<line x1="21" y1="110.5" x2="1099" y2="110.5" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="21" y="111" width="1078" height="32" fill="#F4F5F7"/>
+<rect x="27" y="115" width="220" height="24" fill="#fff" stroke="#BFC5CC" stroke-width="1" rx="2"/>
+<text x="33" y="131.56" font-size="12" fill="#9AA0A6" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">絞り込む語を入れて Enter</text>
+<rect x="253" y="120" width="14" height="14" fill="#0078D4" stroke="#0078D4" stroke-width="1" rx="2"/>
+<polyline points="256,127 259,130 264,124" fill="none" stroke="#fff" stroke-width="1.8"/>
+<text x="273" y="131.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">一致した行だけ</text>
+<rect x="371" y="115" width="70" height="24" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
+<text x="406" y="131.56" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">編集する</text>
+<text x="449" y="132" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">3 / 12 行</text>
+<rect x="522.04" y="120" width="14" height="14" fill="#fff" stroke="#7A828B" stroke-width="1" rx="2"/>
+<text x="542.04" y="131.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">Markdown</text>
+<circle cx="1069" cy="127" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="1069" y="131.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="21" y="143" width="1078" height="32" fill="#F4F5F7"/>
+<rect x="27" y="146" width="283.744" height="26" fill="#FFFFFF"/>
+<rect x="28" y="147" width="281.744" height="24" fill="none" stroke="#D99E00" stroke-width="2"/>
+<rect x="34" y="154" width="10" height="10" fill="#D99E00"/>
+<text x="48" y="163.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">GigabitEthernet1/0/3</text>
+<rect x="203.744" y="149" width="30" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="218.744" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">除外</text>
+<rect x="234.744" y="149" width="26" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="247.744" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">.*</text>
+<rect x="261.744" y="149" width="26" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="274.744" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">Aa</text>
+<text x="299.744" y="164" font-size="13" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="316.744" y="146" width="230.349" height="26" fill="#FFFFFF"/>
+<rect x="317.744" y="147" width="228.349" height="24" fill="none" stroke="#1E9FD6" stroke-width="2"/>
+<rect x="323.744" y="154" width="10" height="10" fill="#1E9FD6"/>
+<text x="337.744" y="163.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">changed state</text>
+<rect x="440.093" y="149" width="30" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="455.093" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">除外</text>
+<rect x="471.093" y="149" width="26" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="484.093" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">.*</text>
+<rect x="498.093" y="149" width="26" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="511.093" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">Aa</text>
+<text x="536.093" y="164" font-size="13" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="553.093" y="146" width="212.982" height="26" fill="#FFFFFF"/>
+<rect x="554.093" y="147" width="210.982" height="24" fill="none" stroke="#E0508A" stroke-width="2"/>
+<rect x="560.093" y="154" width="10" height="10" fill="#E0508A"/>
+<text x="574.093" y="163.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-decoration="line-through" xml:space="preserve">LINEPROTO</text>
+<rect x="659.075" y="149" width="30" height="20" fill="#CCE4F7" stroke="#0078D4" stroke-width="1"/>
+<text x="674.075" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">除外</text>
+<rect x="690.075" y="149" width="26" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="703.075" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">.*</text>
+<rect x="717.075" y="149" width="26" height="20" fill="#FFFFFF" stroke="#BFC5CC" stroke-width="1"/>
+<text x="730.075" y="163" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">Aa</text>
+<text x="755.075" y="164" font-size="13" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<circle cx="1069" cy="159" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="1069" y="163.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="27" y="191" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">絞り込み中は読み取り専用です。書き直すときは「編集する」。</text>
+<rect x="21" y="199" width="1078" height="390" fill="#FFFFFF"/>
+<rect x="21" y="199" width="44" height="390" fill="#F6F7F9"/>
+<text x="57" y="219" font-size="13" fill="#9AA0A6" font-family="'BIZ UDGothic','BIZ UDゴシック','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="end" xml:space="preserve">4</text>
+<rect x="352.5" y="207" width="130" height="17" fill="#FFE066"/>
+<rect x="495.5" y="207" width="84.5" height="17" fill="#9CE3FF"/>
+<text x="73 79.5 86 92.5 99 105.5 112 118.5 125 131.5 138 144.5 151 157.5 164 170.5 177 183.5 190 196.5 203 209.5 216 222.5 229 235.5 242 248.5 255 261.5 268 274.5 281 287.5 294 300.5 307 313.5 320 326.5 333 339.5 346 352.5 359 365.5 372 378.5 385 391.5 398 404.5 411 417.5 424 430.5 437 443.5 450 456.5 463 469.5 476 482.5 489 495.5 502 508.5 515 521.5 528 534.5 541 547.5 554 560.5 567 573.5 580 586.5 593 599.5 606 612.5 619 625.5" y="219" font-size="13" fill="#1F2328" font-family="'BIZ UDGothic','BIZ UDゴシック','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Dec 14 08:41:02: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/3, changed state to down</text>
+<text x="57" y="241" font-size="13" fill="#9AA0A6" font-family="'BIZ UDGothic','BIZ UDゴシック','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="end" xml:space="preserve">9</text>
+<rect x="352.5" y="229" width="130" height="17" fill="#FFE066"/>
+<rect x="495.5" y="229" width="84.5" height="17" fill="#9CE3FF"/>
+<text x="73 79.5 86 92.5 99 105.5 112 118.5 125 131.5 138 144.5 151 157.5 164 170.5 177 183.5 190 196.5 203 209.5 216 222.5 229 235.5 242 248.5 255 261.5 268 274.5 281 287.5 294 300.5 307 313.5 320 326.5 333 339.5 346 352.5 359 365.5 372 378.5 385 391.5 398 404.5 411 417.5 424 430.5 437 443.5 450 456.5 463 469.5 476 482.5 489 495.5 502 508.5 515 521.5 528 534.5 541 547.5 554 560.5 567 573.5 580 586.5 593 599.5 606 612.5" y="241" font-size="13" fill="#1F2328" font-family="'BIZ UDGothic','BIZ UDゴシック','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Dec 14 09:05:11: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/3, changed state to up</text>
+<text x="57" y="263" font-size="13" fill="#9AA0A6" font-family="'BIZ UDGothic','BIZ UDゴシック','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="end" xml:space="preserve">11</text>
+<rect x="352.5" y="251" width="130" height="17" fill="#FFE066"/>
+<rect x="495.5" y="251" width="84.5" height="17" fill="#9CE3FF"/>
+<text x="73 79.5 86 92.5 99 105.5 112 118.5 125 131.5 138 144.5 151 157.5 164 170.5 177 183.5 190 196.5 203 209.5 216 222.5 229 235.5 242 248.5 255 261.5 268 274.5 281 287.5 294 300.5 307 313.5 320 326.5 333 339.5 346 352.5 359 365.5 372 378.5 385 391.5 398 404.5 411 417.5 424 430.5 437 443.5 450 456.5 463 469.5 476 482.5 489 495.5 502 508.5 515 521.5 528 534.5 541 547.5 554 560.5 567 573.5 580 586.5 593 599.5 606 612.5 619 625.5" y="263" font-size="13" fill="#1F2328" font-family="'BIZ UDGothic','BIZ UDゴシック','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Dec 14 09:07:30: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/3, changed state to down</text>
+<circle cx="695" cy="214" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="695" y="218.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1027" y="199" width="72" height="390" fill="#FFFFFF"/>
+<line x1="1027" y1="199" x2="1027" y2="589" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="1031" y="228" width="42.6667" height="3" fill="#1E9FD6" opacity="0.67"/>
+<rect x="1031" y="235" width="42.6667" height="3" fill="#1E9FD6" opacity="0.67"/>
+<rect x="1031" y="263" width="64" height="3" fill="#1F2328"/>
+<rect x="1031" y="270" width="42.6667" height="3" fill="#1E9FD6" opacity="0.67"/>
+<rect x="1031" y="277" width="64" height="3" fill="#1F2328"/>
+<rect x="1031" y="284" width="42.6667" height="3" fill="#1E9FD6" opacity="0.67"/>
+<rect x="1028" y="200" width="70" height="98" fill="#2F6FB8" opacity="0.16"/>
+<rect x="1028.5" y="200.5" width="69" height="97" fill="none" stroke="#2F6FB8" stroke-width="1"/>
+<circle cx="1011" cy="249" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="1011" y="253.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="21" y="589" width="1078" height="22" fill="#F0F0F0"/>
+<line x1="21" y1="589.5" x2="1099" y2="589.5" stroke="#DADADA" stroke-width="1"/>
+<text x="33" y="604.2" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">トリガー: Ctrl+G を 500ms 以内に 2 回</text>
+<text x="281.16" y="604.2" font-size="11.5" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">メモに貼って、上の欄に語を入れて Enter で絞り込めます。内容は自動で保存します。</text>
+<text x="1108" y="632" font-size="11" fill="#8A929B" text-anchor="end" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif">ttmux 画面イメージ(コードから起こした図・実際の画面とは細部が違います)</text>
+</svg>

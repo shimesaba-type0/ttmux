@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500" role="img" aria-labelledby="title desc">
+<title id="title">ペインの色のパネル</title>
+<desc id="desc">ペインの文字色と背景色を変える画面。上に見本、色見本とマイ配色、赤・緑・青のスライダー(16 段)。選んだ色はその場でペインに反映され、画面の外をクリックするか Esc で決まる。</desc>
+<rect width="500" height="500" fill="#E6E9ED"/>
+<rect x="37" y="19" width="432" height="462" fill="#000" rx="8" opacity="0.05"/>
+<rect x="39" y="21" width="428" height="458" fill="#000" rx="6" opacity="0.06"/>
+<rect x="41" y="23" width="424" height="454" fill="#000" rx="4" opacity="0.08"/>
+<rect x="40" y="20" width="420" height="450" fill="#FFFFFF" stroke="#9AA3AD" stroke-width="1" rx="6"/>
+<rect x="41" y="21" width="418" height="26" fill="#F3F3F3" rx="5"/>
+<rect x="41" y="42" width="418" height="5" fill="#F3F3F3"/>
+<text x="52" y="37.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">色: web01-prod</text>
+<line x1="440" y1="29" x2="448" y2="37" stroke="#1F2328" stroke-width="1.1"/>
+<line x1="440" y1="37" x2="448" y2="29" stroke="#1F2328" stroke-width="1.1"/>
+<rect x="53" y="59" width="394" height="64" fill="#3A1010"/>
+<text x="61" y="79" font-size="13" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">user@web01:~$ ls -l</text>
+<text x="61" y="97" font-size="13" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">drwxr-xr-x 2 user user 4096 logs</text>
+<text x="441" y="117" font-size="10.5" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="end" xml:space="preserve">文字 #FFFFFF  背景 #3A1010</text>
+<text x="53" y="145" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">色見本</text>
+<rect x="53" y="153" width="42" height="26" fill="#3A1010"/>
+<text x="74" y="170.5" font-size="12" fill="#FFFFFF" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="54" y="154" width="40" height="24" fill="none" stroke="#E08A1E" stroke-width="2"/>
+<rect x="99" y="153" width="42" height="26" fill="#3A2E10"/>
+<text x="120" y="170.5" font-size="12" fill="#FFFFFF" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="99.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="145" y="153" width="42" height="26" fill="#102A3A"/>
+<text x="166" y="170.5" font-size="12" fill="#FFFFFF" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="145.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="191" y="153" width="42" height="26" fill="#000000"/>
+<text x="212" y="170.5" font-size="12" fill="#FFFFFF" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="191.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="237" y="153" width="42" height="26" fill="#000000"/>
+<text x="258" y="170.5" font-size="12" fill="#C0C0C0" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="237.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="283" y="153" width="42" height="26" fill="#FFFFFF"/>
+<text x="304" y="170.5" font-size="12" fill="#000000" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="283.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="329" y="153" width="42" height="26" fill="#000000"/>
+<text x="350" y="170.5" font-size="12" fill="#00FF00" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="329.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="375" y="153" width="42" height="26" fill="#103A20"/>
+<text x="396" y="170.5" font-size="12" fill="#FFFFFF" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="375.5" y="153.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="53" y="183" width="42" height="26" fill="#2A1040"/>
+<text x="74" y="200.5" font-size="12" fill="#FFFFFF" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="53.5" y="183.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="99" y="183" width="42" height="26" fill="#202020"/>
+<text x="120" y="200.5" font-size="12" fill="#F0F0F0" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="99.5" y="183.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="145" y="183" width="42" height="26" fill="#102040"/>
+<text x="166" y="200.5" font-size="12" fill="#E0E0E0" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="145.5" y="183.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="191" y="183" width="42" height="26" fill="#F0E8D0"/>
+<text x="212" y="200.5" font-size="12" fill="#202020" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="191.5" y="183.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<text x="53" y="235" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">マイ配色(右クリックで消す)</text>
+<rect x="53" y="243" width="42" height="26" fill="#1B2433"/>
+<text x="74" y="260.5" font-size="12" fill="#FFE8A3" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="53.5" y="243.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="99" y="243" width="42" height="26" fill="#0F2A1E"/>
+<text x="120" y="260.5" font-size="12" fill="#D7F5E3" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa</text>
+<rect x="99.5" y="243.5" width="41" height="25" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<text x="53" y="295" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">変える色:</text>
+<circle cx="122" cy="291" r="6.5" fill="#fff" stroke="#7A828B"/>
+<text x="135" y="295.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">文字</text>
+<circle cx="176" cy="291" r="6.5" fill="#fff" stroke="#0078D4"/>
+<circle cx="176" cy="291" r="3.5" fill="#0078D4"/>
+<text x="189" y="295.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">背景</text>
+<rect x="223" y="279" width="70" height="24" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
+<text x="258" y="295.56" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">入れ替え</text>
+<rect x="299" y="279" width="82" height="24" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
+<text x="340" y="295.56" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">直接選ぶ…</text>
+<text x="53" y="332" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">赤</text>
+<rect x="77" y="326" width="320" height="4" fill="#C9CED4" rx="2"/>
+<rect x="77" y="326" width="72" height="4" fill="#0078D4" rx="2"/>
+<line x1="77" y1="336" x2="77" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="97" y1="336" x2="97" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="117" y1="336" x2="117" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="137" y1="336" x2="137" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="157" y1="336" x2="157" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="177" y1="336" x2="177" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="197" y1="336" x2="197" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="217" y1="336" x2="217" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="237" y1="336" x2="237" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="257" y1="336" x2="257" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="277" y1="336" x2="277" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="297" y1="336" x2="297" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="317" y1="336" x2="317" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="337" y1="336" x2="337" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="357" y1="336" x2="357" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="377" y1="336" x2="377" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="397" y1="336" x2="397" y2="340" stroke="#9AA0A6" stroke-width="1"/>
+<rect x="145" y="318" width="8" height="20" fill="#0078D4" rx="4"/>
+<text x="407" y="333" font-size="11.5" fill="#6A737D" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"> 58</text>
+<text x="53" y="364" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">緑</text>
+<rect x="77" y="358" width="320" height="4" fill="#C9CED4" rx="2"/>
+<rect x="77" y="358" width="20" height="4" fill="#0078D4" rx="2"/>
+<line x1="77" y1="368" x2="77" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="97" y1="368" x2="97" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="117" y1="368" x2="117" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="137" y1="368" x2="137" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="157" y1="368" x2="157" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="177" y1="368" x2="177" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="197" y1="368" x2="197" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="217" y1="368" x2="217" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="237" y1="368" x2="237" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="257" y1="368" x2="257" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="277" y1="368" x2="277" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="297" y1="368" x2="297" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="317" y1="368" x2="317" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="337" y1="368" x2="337" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="357" y1="368" x2="357" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="377" y1="368" x2="377" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="397" y1="368" x2="397" y2="372" stroke="#9AA0A6" stroke-width="1"/>
+<rect x="93" y="350" width="8" height="20" fill="#0078D4" rx="4"/>
+<text x="407" y="365" font-size="11.5" fill="#6A737D" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"> 16</text>
+<text x="53" y="396" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">青</text>
+<rect x="77" y="390" width="320" height="4" fill="#C9CED4" rx="2"/>
+<rect x="77" y="390" width="20" height="4" fill="#0078D4" rx="2"/>
+<line x1="77" y1="400" x2="77" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="97" y1="400" x2="97" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="117" y1="400" x2="117" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="137" y1="400" x2="137" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="157" y1="400" x2="157" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="177" y1="400" x2="177" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="197" y1="400" x2="197" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="217" y1="400" x2="217" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="237" y1="400" x2="237" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="257" y1="400" x2="257" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="277" y1="400" x2="277" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="297" y1="400" x2="297" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="317" y1="400" x2="317" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="337" y1="400" x2="337" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="357" y1="400" x2="357" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="377" y1="400" x2="377" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<line x1="397" y1="400" x2="397" y2="404" stroke="#9AA0A6" stroke-width="1"/>
+<rect x="93" y="382" width="8" height="20" fill="#0078D4" rx="4"/>
+<text x="407" y="397" font-size="11.5" fill="#6A737D" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"> 16</text>
+<rect x="53" y="413" width="102.5" height="24" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
+<text x="104.25" y="429.37" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">マイ配色に保存</text>
+<rect x="161.5" y="413" width="137" height="24" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
+<text x="230" y="429.37" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">開いたときの色に戻す</text>
+<rect x="304.5" y="413" width="146.2" height="24" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
+<text x="377.6" y="429.37" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">Tera Term の色設定…</text>
+<text x="53" y="457" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">この画面の外をクリックするか Esc で確定します。</text>
+<text x="488" y="492" font-size="11" fill="#8A929B" text-anchor="end" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif">ttmux 画面イメージ(コードから起こした図・実際の画面とは細部が違います)</text>
+</svg>
