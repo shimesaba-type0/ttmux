@@ -23,10 +23,10 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          # ビルドするたびに版を上げる: Directory.Build.props の上 2 桁 + 実行番号(例: 0.1.95)。コミットハッシュは入れない
-          $mm = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.VersionMajorMinor | Where-Object { $_ } | Select-Object -First 1
-          if ($mm -notmatch '^\d+\.\d+$') { Write-Error "Directory.Build.props の VersionMajorMinor は 0.1 のような形にしてください: $mm"; exit 1 }
-          $ver = "$mm.${{ github.run_number }}"
+          # Windows の 4 桁の版: Directory.Build.props の 3 桁 + ビルド番号(実行番号)。例: 0.1.1.95。dev やコミットハッシュは入れない
+          $base = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ($base -notmatch '^\d+\.\d+\.\d+$') { Write-Error "Directory.Build.props の Version は 0.1.1 のような 3 桁にしてください: $base"; exit 1 }
+          $ver = "$base.${{ github.run_number }}"
           "このビルドの版: $ver"
           "version=$ver" >> $env:GITHUB_OUTPUT
 
@@ -49,7 +49,7 @@ jobs:
       - name: 成果物にする
         uses: actions/upload-artifact@v7
         with:
-          # ダウンロードすると ttmux-<版>-win-x64.zip になる(例: ttmux-0.1.95-win-x64.zip)
+          # ダウンロードすると ttmux-<版>-win-x64.zip になる(例: ttmux-0.1.1.95-win-x64.zip)
           name: ttmux-${{ steps.ver.outputs.version }}-win-x64
           path: |
             publish/ttmux.exe
