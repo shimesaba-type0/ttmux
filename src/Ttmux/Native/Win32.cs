@@ -23,6 +23,7 @@ internal static class Win32
     public const long WS_EX_WINDOWEDGE = 0x00000100L;
     public const long WS_EX_CLIENTEDGE = 0x00000200L;
     public const long WS_EX_DLGMODALFRAME = 0x00000001L;
+    public const long WS_EX_NOPARENTNOTIFY = 0x00000004L;
 
     public const uint SWP_NOSIZE = 0x0001;
     public const uint SWP_NOMOVE = 0x0002;
@@ -36,6 +37,15 @@ internal static class Win32
     public const int SW_RESTORE = 9;
 
     public const uint WM_CLOSE = 0x0010;
+    public const int WM_MOUSEACTIVATE = 0x0021;
+    public const int WM_PARENTNOTIFY = 0x0210;
+    public const int WM_LBUTTONDOWN = 0x0201;
+    public const int WM_RBUTTONDOWN = 0x0204;
+    public const int WM_MBUTTONDOWN = 0x0207;
+    public const int WM_XBUTTONDOWN = 0x020B;
+
+    /// <summary>マウスのボタンを押したメッセージか(左・右・中・X ボタン)。</summary>
+    public static bool IsButtonDown(int msg) => msg is WM_LBUTTONDOWN or WM_RBUTTONDOWN or WM_MBUTTONDOWN or WM_XBUTTONDOWN;
     public const uint WM_COMMAND = 0x0111;
 
     public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);

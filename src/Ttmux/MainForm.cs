@@ -25,6 +25,7 @@ internal sealed partial class MainForm : Form
     private readonly ToolStripDropDownButton _layoutButton = new("並べ方");
     private readonly ToolStripButton _zoomButton = new("一時最大化") { CheckOnClick = false, ToolTipText = "トリガーのあと z" };
     private FocusWatcher? _focusWatcher;
+    private MouseDownWatcher? _mouseWatcher;
     private readonly Label _emptyLabel = new()
     {
         Dock = DockStyle.Fill,
@@ -96,6 +97,8 @@ internal sealed partial class MainForm : Form
         SetupKeys();
         _focusWatcher = new FocusWatcher();
         _focusWatcher.FocusChanged += OnForeignFocus;
+        _mouseWatcher = new MouseDownWatcher(this);
+        _mouseWatcher.MouseDown += OnForeignMouseDown;
         StartLock();
         StartIdleTimer();
     }
@@ -125,6 +128,7 @@ internal sealed partial class MainForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _focusWatcher?.Dispose();
+        _mouseWatcher?.Dispose();
         TeardownKeys();
         base.OnFormClosed(e);
     }
@@ -177,6 +181,7 @@ internal sealed partial class MainForm : Form
         RebuildPrefixMachine();
         RefreshSidebar();
         ApplyMenuBarSetting();
+        ApplyActivePaneLook();
         TextLook.Apply(_settings);
         SetHint("設定を保存しました。");
     }
