@@ -1,6 +1,6 @@
 name: release
 
-# v で始まるタグ(例: v0.1.0)を push すると、ビルドして zip を GitHub のリリースに添付する。
+# v で始まるタグ(例: v0.1.95)を push すると、ビルドして zip を GitHub のリリースに添付する。
 on:
   push:
     tags: ["v*"]
@@ -27,6 +27,11 @@ jobs:
           if ($ver -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
             Write-Error "タグは v0.1.0 や v0.2.0-beta.1 の形にしてください: $tag"
             exit 1
+          }
+          # main のビルド(例: 0.1.95)と同じ番号のタグ(v0.1.95)を打てば、zip の名前も exe の版もそのビルドと一致する
+          $mm = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.VersionMajorMinor | Where-Object { $_ } | Select-Object -First 1
+          if ($mm -and -not $ver.StartsWith("$mm.")) {
+            "::warning::タグ $tag の上 2 桁が Directory.Build.props の VersionMajorMinor ($mm) と違います。リリースはタグの版で作ります"
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$ver" >> $env:GITHUB_OUTPUT

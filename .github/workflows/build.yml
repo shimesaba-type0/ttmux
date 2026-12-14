@@ -19,13 +19,15 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: 版を読む
+      - name: 版を決める
         id: ver
         shell: pwsh
         run: |
-          # zip の名前に入れるバージョン。Directory.Build.props の Version を使う(コミットハッシュは入れない)
-          $ver = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-          if (-not $ver) { Write-Error "Directory.Build.props に Version がありません"; exit 1 }
+          # ビルドするたびに版を上げる: Directory.Build.props の上 2 桁 + 実行番号(例: 0.1.95)。コミットハッシュは入れない
+          $mm = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.VersionMajorMinor | Where-Object { $_ } | Select-Object -First 1
+          if ($mm -notmatch '^\d+\.\d+$') { Write-Error "Directory.Build.props の VersionMajorMinor は 0.1 のような形にしてください: $mm"; exit 1 }
+          $ver = "$mm.${{ github.run_number }}"
+          "このビルドの版: $ver"
           "version=$ver" >> $env:GITHUB_OUTPUT
 
       - name: 復元
@@ -41,12 +43,13 @@ jobs:
         run: >
           dotnet publish src/Ttmux/Ttmux.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.ver.outputs.version }} -o publish
 
       - name: 成果物にする
         uses: actions/upload-artifact@v7
         with:
-          # ダウンロードすると ttmux-<バージョン>-win-x64.zip になる
+          # ダウンロードすると ttmux-<版>-win-x64.zip になる(例: ttmux-0.1.95-win-x64.zip)
           name: ttmux-${{ steps.ver.outputs.version }}-win-x64
           path: |
             publish/ttmux.exe
