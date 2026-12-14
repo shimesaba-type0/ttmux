@@ -53,6 +53,7 @@ internal sealed class PaneView : Control
         _menuBar.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.Visible = false;
         _host.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
+        _host.ChildClicked += (_, _) => TerminalClicked?.Invoke(this, EventArgs.Empty);
         _message.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.MouseUp += (_, e) =>
         {
@@ -62,6 +63,9 @@ internal sealed class PaneView : Control
 
     /// <summary>ペインがクリックされたなど、選ばれたとき。</summary>
     public event EventHandler? Activated;
+
+    /// <summary>中の Tera Term(端末の面)がクリックされたとき。</summary>
+    public event EventHandler? TerminalClicked;
 
     /// <summary>見出しが右クリックされたとき(画面上の点)。</summary>
     public event Action<PaneView, Point>? ContextRequested;
@@ -154,8 +158,36 @@ internal sealed class PaneView : Control
     public bool IsFocusedPane
     {
         get => _focused;
-        set { _focused = value; Invalidate(); }
+        set
+        {
+            if (_focused == value) return;
+            _focused = value;
+            Invalidate();
+        }
     }
+
+    /// <summary>選択中(キー入力先)のペインの枠と見出しの色。</summary>
+    public Color ActiveColor
+    {
+        get => _activeColor;
+        set { _activeColor = value; Invalidate(); }
+    }
+
+    private Color _activeColor = Theme.Accent;
+
+    /// <summary>選択中のペインの枠の太さ(論理ピクセル)。選んでいないペインは 1。</summary>
+    public int ActiveBorderWidth
+    {
+        get => _activeBorder;
+        set
+        {
+            _activeBorder = Math.Max(1, value);
+            LayoutChildren();
+            Invalidate();
+        }
+    }
+
+    private int _activeBorder = 4;
 
     /// <summary>見出しを数回光らせて、どこにあるかを知らせる。</summary>
     public void Flash()
@@ -241,7 +273,16 @@ internal sealed class PaneView : Control
     }
 
     /// <summary>枠の太さ。浮かせているときは、つかみやすいように太くする。</summary>
-    private int Border => _floating ? LogicalToDeviceUnits(FloatGripWidth) : _focused ? 2 : 1;
+    private int Border
+    {
+        get
+        {
+            // 選択中かどうかで太さを変えると、切り替えるたびに Tera Term の大きさ(行と桁)が変わってしまう。
+            // どのペインも選択中の太さぶん空けておき、選んでいないペインは外側 1 ピクセルだけ線を引く
+            var width = LogicalToDeviceUnits(_activeBorder);
+            return _floating ? Math.Max(LogicalToDeviceUnits(FloatGripWidth), width) : width;
+        }
+    }
 
     private FloatGrip HitFloat(Point p) => _floating
         ? FloatGeometry.HitTest(Width, Height, p.X, p.Y, LogicalToDeviceUnits(FloatGripWidth), LogicalToDeviceUnits(HeaderHeight))
@@ -328,8 +369,18 @@ internal sealed class PaneView : Control
     {
         var g = e.Graphics;
         var hh = LogicalToDeviceUnits(HeaderHeight);
-        g.Clear(_flashOn ? Theme.Prefix : _focused ? Theme.Accent : _inView ? (_viewInput ? ViewInputColor : ViewColor) : Theme.Line);
-        using (var head = new SolidBrush(_flashOn ? Theme.Prefix : _focused ? Theme.Panel : Theme.Back))
+        // 選択中のペインは、太い枠と見出しを選択中の色で塗って、ひと目で分かるようにする
+        if (_flashOn || _focused || _inView)
+            g.Clear(_flashOn ? Theme.Prefix : _focused ? _activeColor : _viewInput ? ViewInputColor : ViewColor);
+        else
+        {
+            g.Clear(Theme.Back);
+            using var line = new Pen(Theme.Line);
+            g.DrawRectangle(line, 0, 0, Width - 1, Height - 1);
+        }
+        var headBack = _flashOn ? Theme.Prefix : _focused ? _activeColor : Theme.Back;
+        var headText = _focused || _flashOn ? (IsLight(headBack) ? Theme.Text : Color.White) : Theme.SubText;
+        using (var head = new SolidBrush(headBack))
             g.FillRectangle(head, 0, 0, Width, hh);
         using (var bar = new SolidBrush(HeaderColor))
             g.FillRectangle(bar, 0, 0, LogicalToDeviceUnits(4), hh);
@@ -338,7 +389,7 @@ internal sealed class PaneView : Control
         var bw = TextRenderer.MeasureText(g, buttonText, Font).Width + LogicalToDeviceUnits(12);
         var pad = LogicalToDeviceUnits(3);
         _viewButton = new Rectangle(Width - bw - LogicalToDeviceUnits(6), pad, bw, hh - pad * 2);
-        using (var vb = new SolidBrush(_inView ? (_viewInput ? ViewInputColor : ViewColor) : (_focused ? Theme.Back : Theme.Panel)))
+        using (var vb = new SolidBrush(_inView ? (_viewInput ? ViewInputColor : ViewColor) : Theme.Panel))
             g.FillRectangle(vb, _viewButton);
         if (!_inView)
         {
@@ -348,10 +399,12 @@ internal sealed class PaneView : Control
         TextRenderer.DrawText(g, buttonText, Font, _viewButton, _inView ? Color.White : Theme.SubText,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-        var label = _floating ? $"#{_number}  {PaneName}   ・浮かせ中" : $"#{_number}  {PaneName}";
+        var label = (_focused ? "▶ " : "") + (_floating ? $"#{_number}  {PaneName}   ・浮かせ中" : $"#{_number}  {PaneName}");
         using var bold = new Font(Font, _focused ? FontStyle.Bold : FontStyle.Regular);
         TextRenderer.DrawText(g, label, bold, new Rectangle(LogicalToDeviceUnits(10), 0, Math.Max(1, _viewButton.Left - LogicalToDeviceUnits(14)), hh),
-            _focused ? Theme.Text : Theme.SubText, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            headText, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         LayoutChildren();
     }
+
+    private static bool IsLight(Color c) => (c.R * 299 + c.G * 587 + c.B * 114) / 1000 >= 140;
 }

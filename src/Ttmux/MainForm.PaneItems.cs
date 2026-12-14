@@ -1,5 +1,6 @@
 using Ttmux.Core.Config;
 using Ttmux.Core.Input;
+using Ttmux.Core.TeraTerm;
 using Ttmux.Panes;
 
 namespace Ttmux;
@@ -37,6 +38,18 @@ internal sealed partial class MainForm
     private void ApplyMenuBarSetting()
     {
         foreach (var p in AllPanes()) p.ShowMenuBar = _settings.ShowTeraTermMenuBar;
+    }
+
+    /// <summary>選択中のペインの枠の色と太さを設定に合わせる。</summary>
+    private void ApplyActivePaneLook()
+    {
+        foreach (var p in AllPanes()) ApplyActivePaneLook(p);
+    }
+
+    private void ApplyActivePaneLook(PaneView p)
+    {
+        if (RgbColor.TryParse(_settings.ActivePaneColor, out var c)) p.ActiveColor = Color.FromArgb(c.R, c.G, c.B);
+        p.ActiveBorderWidth = _settings.ActivePaneBorder;
     }
 
     /// <summary>埋め込むと消える Tera Term のメニューバーの中身を、ポップアップで出す。</summary>

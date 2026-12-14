@@ -49,7 +49,16 @@ internal sealed partial class MainForm
         }
 
         var pane = new PaneView(name) { HeaderColor = headerColor, MacroPath = macroPath, ShowMenuBar = _settings.ShowTeraTermMenuBar };
+        ApplyActivePaneLook(pane);
+        // ttmux に戻ってきたときなどは、入れ物ではなく選択中のペインの Tera Term へキー入力を渡す
+        pane.Host.ForwardFocus = () =>
+        {
+            var current = CurrentTab;
+            if (current != null && current.Panes.Contains(pane)) current.FocusedPane?.FocusTerminal();
+            else pane.FocusTerminal();
+        };
         pane.Activated += (_, _) => FocusPane(pane);
+        pane.TerminalClicked += (_, _) => FocusClickedPane(pane);
         pane.Exited += (_, _) => RemovePane(pane);
         pane.ContextRequested += ShowPaneMenu;
         pane.FloatMoved += (_, _) => OnFloatMoved(pane);
@@ -99,25 +108,60 @@ internal sealed partial class MainForm
         if (moveKeyboard) pane.FocusTerminal();
     }
 
-    /// <summary>埋め込んだ Tera Term が直接クリックされたら、そのペインを選択中にする。</summary>
+    /// <summary>埋め込んだ Tera Term にフォーカスが移ったら、そのペインを選択中にする。</summary>
     private void OnForeignFocus(IntPtr hwnd)
     {
-        var tab = CurrentTab;
-        if (tab == null) return;
-        for (var i = 0; i < tab.Panes.Count; i++)
+        var pane = PaneOfWindow(hwnd);
+        if (pane == null) return;
+        var tab = CurrentTab!;
+        var i = tab.Panes.IndexOf(pane);
+        if (tab.FocusIndex != i)
         {
-            var child = tab.Panes[i].Host.Child;
-            if (child != IntPtr.Zero && (child == hwnd || Win32.IsChild(child, hwnd)))
-            {
-                if (tab.FocusIndex != i)
-                {
-                    tab.FocusIndex = i;
-                    UpdatePaneDecorations();
-                }
-                if (tab.Panes[i].IsFloating) RaiseFloating(tab.Panes[i]);
-                return;
-            }
+            tab.FocusIndex = i;
+            UpdatePaneDecorations();
         }
+        if (pane.IsFloating) RaiseFloating(pane);
+    }
+
+    /// <summary>
+    /// 埋め込んだ Tera Term の端末の面がクリックされたら、そのペインを選択中にしてキー入力もそこへ移す。
+    /// Tera Term は子ウィンドウにするとクリックだけではフォーカスを取りにいかないので、こちらで移す。
+    /// </summary>
+    private void OnForeignMouseDown(IntPtr hwnd)
+    {
+        var pane = PaneOfWindow(hwnd);
+        if (pane != null) FocusClickedPane(pane);
+    }
+
+    /// <summary>
+    /// 端末の面がクリックされたペインを選ぶ。クリックは複数の道筋から届くので、
+    /// すでに選択中でキー入力もその Tera Term にあるなら何もしない。
+    /// </summary>
+    internal void FocusClickedPane(PaneView pane)
+    {
+        var hasKeys = pane.Host.HasChild && Win32.HasKeyboardFocus(pane.Host.Child);
+        var tab = CurrentTab;
+        if (tab == null || !tab.Panes.Contains(pane))
+        {
+            // 切り離した別ウィンドウのペインは、キー入力だけ移す
+            if (!hasKeys) pane.FocusTerminal();
+            return;
+        }
+        if (tab.FocusedPane == pane && hasKeys) return;
+        FocusPane(pane);
+    }
+
+    /// <summary>今のタブで、そのウィンドウ(またはその子)を入れているペイン。</summary>
+    private PaneView? PaneOfWindow(IntPtr hwnd)
+    {
+        var tab = CurrentTab;
+        if (tab == null || hwnd == IntPtr.Zero) return null;
+        foreach (var p in tab.Panes)
+        {
+            var child = p.Host.Child;
+            if (child != IntPtr.Zero && p.Visible && (child == hwnd || Win32.IsChild(child, hwnd))) return p;
+        }
+        return null;
     }
 
     private void ShowCurrentTab()

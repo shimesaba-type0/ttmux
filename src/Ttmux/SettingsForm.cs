@@ -28,6 +28,15 @@ internal sealed class SettingsForm : Form
     private readonly Panel _colorSample = new() { Size = new Size(120, 26), Margin = new Padding(3, 3, 6, 3) };
     private readonly CheckBox _lineNumbers = new() { Text = "メモの左に行番号を出す", AutoSize = true };
     private readonly CheckBox _wordWrap = new() { Text = "メモを右端で折り返す(折り返さないときは Shift + ホイールで左右に動く)", AutoSize = true };
+    private readonly Panel _activeSample = new() { Size = new Size(120, 26), Margin = new Padding(3, 3, 6, 3) };
+    private readonly NumericUpDown _activeBorder = new()
+    {
+        Minimum = AppSettings.MinActivePaneBorder,
+        Maximum = AppSettings.MaxActivePaneBorder,
+        Width = 60,
+        Margin = new Padding(3, 4, 3, 3),
+    };
+    private RgbColor _activeColor;
     private Dictionary<string, string> _bindings;
     private string _textFont;
     private float _textFontSize;
@@ -40,6 +49,7 @@ internal sealed class SettingsForm : Form
         _textFont = settings.TextFont;
         _textFontSize = settings.TextFontSize;
         if (!ColorPair.TryParse(settings.TextColors, out _textColors)) ColorPair.TryParse(AppSettings.DefaultTextColors, out _textColors);
+        if (!RgbColor.TryParse(settings.ActivePaneColor, out _activeColor)) RgbColor.TryParse(AppSettings.DefaultActivePaneColor, out _activeColor);
         Text = "設定";
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -67,6 +77,7 @@ internal sealed class SettingsForm : Form
         keysRow.Controls.Add(_keysNote);
         AddRow(grid, "トリガーのあとのキー", keysRow, null);
         AddRow(grid, "メニューバー", _menuBar, null);
+        AddRow(grid, "選択中のペイン", BuildActivePaneRow(), null);
         AddRow(grid, "view との通信", BuildViewRow(), null);
         AddRow(grid, "メモとビューワーの文字", BuildTextRow(), null);
         AddRow(grid, "メモ", BuildMemoRow(), null);
@@ -103,6 +114,7 @@ internal sealed class SettingsForm : Form
         _triggerKey.SelectedIndex = idx >= 0 ? idx : 0;
         _interval.Value = Math.Clamp(settings.TriggerIntervalMs, 150, 2000);
         _menuBar.Checked = settings.ShowTeraTermMenuBar;
+        _activeBorder.Value = Math.Clamp(settings.ActivePaneBorder, AppSettings.MinActivePaneBorder, AppSettings.MaxActivePaneBorder);
         _viewManual.Checked = settings.ViewListenMode == ViewEndpoints.ManualMode;
         _viewAuto.Checked = !_viewManual.Checked;
         _viewAddress.Text = settings.ViewAddress;
@@ -170,6 +182,8 @@ internal sealed class SettingsForm : Form
         _settings.TriggerIntervalMs = (int)_interval.Value;
         _settings.KeyBindings = _bindings;
         _settings.ShowTeraTermMenuBar = _menuBar.Checked;
+        _settings.ActivePaneColor = _activeColor.ToString();
+        _settings.ActivePaneBorder = (int)_activeBorder.Value;
         _settings.ViewListenMode = _viewManual.Checked ? ViewEndpoints.ManualMode : ViewEndpoints.AutoMode;
         _settings.ViewAddress = _viewAddress.Text.Trim();
         _settings.ViewPort = (int)_viewPort.Value;
@@ -211,6 +225,45 @@ internal sealed class SettingsForm : Form
         row.Controls.Add(_colorSample);
         row.Controls.Add(colors);
         row.Controls.Add(auto);
+        return row;
+    }
+
+    /// <summary>キー入力先のペインの枠と見出しの色、枠の太さ。</summary>
+    private Control BuildActivePaneRow()
+    {
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        _activeSample.Paint += (_, e) =>
+        {
+            var r = _activeSample.ClientRectangle;
+            var c = ToColor(_activeColor);
+            var w = (int)_activeBorder.Value;
+            e.Graphics.Clear(c);
+            using (var inner = new SolidBrush(Color.Black))
+                e.Graphics.FillRectangle(inner, w, 10, Math.Max(1, r.Width - w * 2), Math.Max(1, r.Height - 10 - w));
+            TextRenderer.DrawText(e.Graphics, "▶ #1", Font, new Rectangle(4, 0, r.Width, 11), _activeColor.IsLight ? Theme.Text : Color.White,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        };
+        var color = new Button { Text = "色…", AutoSize = true };
+        color.Click += (_, _) =>
+        {
+            using var dlg = new ColorDialog { Color = ToColor(_activeColor), FullOpen = true };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            _activeColor = new RgbColor(dlg.Color.R, dlg.Color.G, dlg.Color.B);
+            _activeSample.Invalidate();
+        };
+        var reset = new Button { Text = "既定に戻す", AutoSize = true };
+        reset.Click += (_, _) =>
+        {
+            RgbColor.TryParse(AppSettings.DefaultActivePaneColor, out _activeColor);
+            _activeBorder.Value = AppSettings.DefaultActivePaneBorder;
+            _activeSample.Invalidate();
+        };
+        _activeBorder.ValueChanged += (_, _) => _activeSample.Invalidate();
+        row.Controls.Add(_activeSample);
+        row.Controls.Add(color);
+        row.Controls.Add(new Label { Text = "枠の太さ", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 8, 3, 3) });
+        row.Controls.Add(_activeBorder);
+        row.Controls.Add(reset);
         return row;
     }
 

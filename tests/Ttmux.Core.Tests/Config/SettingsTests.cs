@@ -57,4 +57,35 @@ public class SettingsTests : IDisposable
         Assert.Equal("Q", s.TriggerKey);
         Assert.Equal("notepad.exe", s.EditorPath);
     }
+
+    [Fact]
+    public void 選択中のペインの見た目は既定がはっきりした青の太枠()
+    {
+        var s = new AppSettings();
+        Assert.Equal("#1A73E8", s.ActivePaneColor);
+        Assert.Equal(4, s.ActivePaneBorder);
+    }
+
+    [Theory]
+    [InlineData("#ff0000", 0, "#FF0000", 1)]
+    [InlineData("0a0", 99, "#00AA00", 12)]
+    [InlineData("あお", 6, "#1A73E8", 6)]
+    [InlineData(null, 4, "#1A73E8", 4)]
+    public void 選択中のペインの色と太さは範囲に収める(string? color, int border, string expectedColor, int expectedBorder)
+    {
+        var s = new AppSettings { ActivePaneColor = color!, ActivePaneBorder = border };
+        s.Normalize();
+        Assert.Equal(expectedColor, s.ActivePaneColor);
+        Assert.Equal(expectedBorder, s.ActivePaneBorder);
+    }
+
+    [Fact]
+    public void 選択中のペインの見た目を保存して読み戻せる()
+    {
+        var paths = new AppPaths(_dir);
+        JsonStore.Save(paths.SettingsFile, new AppSettings { ActivePaneColor = "#E91E63", ActivePaneBorder = 6 });
+        var r = JsonStore.Load<AppSettings>(paths.SettingsFile);
+        Assert.Equal("#E91E63", r.ActivePaneColor);
+        Assert.Equal(6, r.ActivePaneBorder);
+    }
 }
