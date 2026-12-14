@@ -118,8 +118,11 @@ internal sealed partial class MainForm
             if (_vtManualLogs.TryGetValue(pane, out var manual))
             {
                 // 手で指定したログは、view から外して戻したとき(ロックのあとなど)にも使い直す。
-                if (current == null || !string.Equals(current.LogPath, manual, StringComparison.OrdinalIgnoreCase)) StartVt(pane, manual);
-                continue;
+                if (current != null && string.Equals(current.LogPath, manual, StringComparison.OrdinalIgnoreCase)) continue;
+                if (StartVt(pane, manual)) continue;
+                // 開けなければ指定をやめて自動で探すのに戻す(2 秒ごとに開き直し続けない)。
+                _vtManualLogs.Remove(pane);
+                SetHint($"{pane.PaneName}: 指定したログ({Path.GetFileName(manual)})を開けないので、指定をやめました。ログは自動で探します。");
             }
             written.TryGetValue(pid, out var files);
             var log = files == null ? null : TeraTermLogPick.Choose(files, logFolder, File.GetLastWriteTimeUtc);
