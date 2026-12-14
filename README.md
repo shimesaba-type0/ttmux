@@ -14,7 +14,7 @@ mux は multiplexer(多重化装置)の略で、tmux(terminal multiplexer)への
 
 ## 動かし方
 
-1. [リリース](https://github.com/shimesaba-type0/ttmux/releases) から `ttmux-<バージョン>-win-x64.zip`(例: `ttmux-0.1.0-win-x64.zip`)をダウンロードして展開する。リリースがまだ無いときや最新の main を試すときは、[Actions](https://github.com/shimesaba-type0/ttmux/actions/workflows/build.yml) の最新の成功した実行を開き、成果物 `ttmux-<バージョン>-win-x64` をダウンロードする
+1. [リリース](https://github.com/shimesaba-type0/ttmux/releases) から `ttmux-<バージョン>-win-x64.zip`(例: `ttmux-0.1.0-win-x64.zip`)をダウンロードして展開する。リリースがまだ無いときや最新の main を試すときは、[Actions](https://github.com/shimesaba-type0/ttmux/actions/workflows/build.yml) の最新の成功した実行を開き、成果物 `ttmux-<版>-win-x64`(例: `ttmux-0.1.95-win-x64`)をダウンロードする。版の 3 桁目はビルドごとに上がるので、名前でどのビルドか見分けられる
 2. 展開した `ttmux.exe` を起動する(.NET を別に入れる必要はありません。Windows 10 2004 以降で動きます)
 3. 「設定」で Tera Term(`ttermpro.exe`)の場所と、マクロ(.ttl)のフォルダーを指定する
 
@@ -150,10 +150,14 @@ macro  show-run-all.ttl
 
 ## リリースの作り方
 
-`v0.1.0` のような `v` で始まるタグを main に付けて push すると、Actions がビルドとテストをして、`ttmux.exe`・LICENSE・README を入れた zip をリリースに添付します。`v0.2.0-beta.1` のように `-` の付くタグはプレリリースになります。zip の名前はタグから `v` を除いたバージョンで `ttmux-0.1.0-win-x64.zip` のようになります。Actions の成果物の名前は `Directory.Build.props` の `Version` から付くので、タグを付ける前にここも上げておくとそろいます。
+`v0.1.95` のような `v` で始まるタグを main に付けて push すると、Actions がビルドとテストをして、`ttmux.exe`・LICENSE・README を入れた zip をリリースに添付します。`v0.2.0-beta.1` のように `-` の付くタグはプレリリースになります。zip の名前はタグから `v` を除いたバージョンで `ttmux-0.1.95-win-x64.zip` のようになります。
+
+版はビルドするたびに上がります。`Directory.Build.props` の `VersionMajorMinor`(いまは `0.1`)が上 2 桁で、3 桁目は Actions の実行番号です。main と PR のビルドの成果物は `ttmux-0.1.95-win-x64` のような名前になり、exe のファイルバージョン・製品バージョンも同じ `0.1.95` です。コミットハッシュは入れません。上 2 桁を上げたいときは `VersionMajorMinor` を変えます。
+
+リリースするときは、出したいビルドと同じ番号のタグ(`0.1.95` のビルドなら `v0.1.95`)をそのコミットに打つと、リリースの zip の名前も exe の版もそのビルドと一致します。違う番号のタグを打ったときは、リリースはタグの版で作られます(中身はタグを打ったコミット。上 2 桁が `VersionMajorMinor` と違えば Actions に警告が出ます)。
 
 ```
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.95
+git push origin v0.1.95
 ```
 
