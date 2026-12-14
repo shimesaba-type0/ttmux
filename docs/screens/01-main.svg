@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="868" viewBox="0 0 1320 868" role="img" aria-labelledby="title desc">
+<title id="title">ttmux のメイン画面</title>
+<desc id="desc">左にホストとマクロの一覧、上にツールバーとタブ、中央に Tera Term のペインを 3 枚「メイン+サブ」で並べた画面。選択中のペイン #1 は青い太枠と、▶ の付いた青い見出しで示す。</desc>
+<defs><clipPath id="c1"><rect x="21" y="139" width="220" height="678"/></clipPath><clipPath id="c2"><rect x="253" y="157" width="605" height="652"/></clipPath><clipPath id="c3"><rect x="882" y="157" width="397" height="301"/></clipPath><clipPath id="c4"><rect x="882" y="508" width="397" height="301"/></clipPath></defs>
+<rect width="1320" height="868" fill="#E6E9ED"/>
+<rect x="17" y="19" width="1292" height="832" fill="#000" rx="8" opacity="0.05"/>
+<rect x="19" y="21" width="1288" height="828" fill="#000" rx="6" opacity="0.06"/>
+<rect x="21" y="23" width="1284" height="824" fill="#000" rx="4" opacity="0.08"/>
+<rect x="20" y="20" width="1280" height="820" fill="#FFFFFF" stroke="#9AA3AD" stroke-width="1" rx="6"/>
+<rect x="21" y="21" width="1278" height="32" fill="#F3F3F3" rx="5"/>
+<rect x="21" y="48" width="1278" height="5" fill="#F3F3F3"/>
+<g transform="translate(30,28) scale(1)"><rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#1e2a4a" stroke="#4a62a0"/><polyline points="3.5,4.5 6.5,8 3.5,11.5" fill="none" stroke="#5eead4" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="4" width="5" height="2" rx="1" fill="#ffffff"/><rect x="8" y="7" width="5" height="2" rx="1" fill="#f5b84b"/><rect x="8" y="10" width="5" height="2" rx="1" fill="#ff8a65"/></g>
+<text x="54" y="40.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ttmux</text>
+<line x1="1180" y1="36" x2="1190" y2="36" stroke="#1F2328" stroke-width="1"/>
+<rect x="1226" y="31" width="10" height="10" fill="none" stroke="#1F2328" stroke-width="1"/>
+<line x1="1272.5" y1="31.5" x2="1281.5" y2="40.5" stroke="#1F2328" stroke-width="1.1"/>
+<line x1="1272.5" y1="40.5" x2="1281.5" y2="31.5" stroke="#1F2328" stroke-width="1.1"/>
+<rect x="21" y="53" width="1278" height="26" fill="#F0F0F0"/>
+<line x1="21" y1="78.5" x2="1299" y2="78.5" stroke="#DADADA" stroke-width="1"/>
+<text x="33" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">トリガー</text>
+<text x="95" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ランチャー</text>
+<text x="169" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">マクロから開く…</text>
+<text x="279" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ 空のタブ</text>
+<text x="359.72" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ メモ</text>
+<text x="416.44" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">登録</text>
+<polygon points="443.94,64 450.94,64 447.44,68.5" fill="#6A737D"/>
+<line x1="461.44" y1="58" x2="461.44" y2="74" stroke="#BDBDBD" stroke-width="1"/>
+<text x="472.44" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">並べ方: メイン+サブ</text>
+<polygon points="592.1,64 599.1,64 595.6,68.5" fill="#6A737D"/>
+<text x="612.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">番号</text>
+<text x="650.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">探す</text>
+<text x="688.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">一時最大化</text>
+<line x1="759.6" y1="58" x2="759.6" y2="74" stroke="#BDBDBD" stroke-width="1"/>
+<text x="770.6" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">view</text>
+<polygon points="800.98,64 807.98,64 804.48,68.5" fill="#6A737D"/>
+<text x="1261" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">設定</text>
+<text x="1201" y="70.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ロック</text>
+<polygon points="1240.5,64 1247.5,64 1244,68.5" fill="#6A737D"/>
+<rect x="21" y="79" width="1278" height="32" fill="#F4F5F7"/>
+<rect x="27" y="83" width="100.16" height="28" fill="#FFFFFF"/>
+<line x1="27" y1="83" x2="27" y2="111" stroke="#D5D9DF" stroke-width="1"/>
+<line x1="127.16" y1="83" x2="127.16" y2="111" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="27" y="83" width="100.16" height="3" fill="#2F6FB8"/>
+<text x="39" y="101.5" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">1  メイン</text>
+<text x="114.16" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="128.16" y="83" width="112.16" height="28" fill="#F4F5F7"/>
+<rect x="128.16" y="83" width="112.16" height="2" fill="#2F6FB8"/>
+<text x="140.16" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">2  検証環境</text>
+<text x="227.32" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="241.32" y="83" width="88.16" height="28" fill="#F4F5F7"/>
+<rect x="241.32" y="83" width="88.16" height="2" fill="#7B8794"/>
+<text x="253.32" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">3  メモ</text>
+<text x="316.48" y="101.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">×</text>
+<line x1="21" y1="110.5" x2="1299" y2="110.5" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="21" y="111" width="220" height="706" fill="#F4F5F7"/>
+<text x="27" y="129" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ホスト</text>
+<text x="199" y="130" font-size="13" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">＋</text>
+<path d="M 231.5 123 A 5 5 0 1 0 231 128" fill="none" stroke="#1F2328" stroke-width="1.3"/>
+<polygon points="229,121.5 233.5,120.5 232.5,125" fill="#1F2328"/>
+<g clip-path="url(#c1)">
+<polyline points="26.5,149.25 30,152.75 33.5,149.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="41" y="143" width="4" height="16" fill="#2F6FB8"/>
+<text x="51" y="155" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">ホスト(接続)</text>
+<polyline points="42.5,173.25 46,176.75 49.5,173.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="57" y="167" width="4" height="16" fill="#2F6FB8"/>
+<text x="67" y="179" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">本社</text>
+<polyline points="58.5,197.25 62,200.75 65.5,197.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="203" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">Web</text>
+<rect x="89.5" y="218.5" width="10" height="10" fill="#3A1010" stroke="#D5D9DF" stroke-width="1"/>
+<text x="105" y="227" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">web01-prod</text>
+<text x="177.2" y="227" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">本番 #nginx</text>
+<rect x="89.5" y="242.5" width="10" height="10" fill="#3A1010" stroke="#D5D9DF" stroke-width="1"/>
+<text x="105" y="251" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">web02-prod</text>
+<text x="177.2" y="251" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">本番 #nginx</text>
+<rect x="89.5" y="266.5" width="10" height="10" fill="#3A2E10" stroke="#D5D9DF" stroke-width="1"/>
+<text x="105" y="275" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">web01-stg</text>
+<text x="170.48" y="275" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">検証 #nginx</text>
+<text x="89" y="299" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ ホストを登録…</text>
+<polyline points="58.5,317.25 62,320.75 65.5,317.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="323" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">DB</text>
+<rect x="89.5" y="338.5" width="10" height="10" fill="#3A1010" stroke="#D5D9DF" stroke-width="1"/>
+<text x="105" y="347" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">db01-prod</text>
+<text x="170.48" y="347" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">本番 #postgres</text>
+<text x="89" y="371" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ ホストを登録…</text>
+<text x="73" y="395" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ ホストを登録…</text>
+<polyline points="42.5,413.25 46,416.75 49.5,413.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="57" y="407" width="4" height="16" fill="#8A5CD6"/>
+<text x="67" y="419" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">データセンター</text>
+<rect x="73.5" y="434.5" width="10" height="10" fill="#3A1010" stroke="#D5D9DF" stroke-width="1"/>
+<text x="89" y="443" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">core-sw01</text>
+<text x="154.48" y="443" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">本番 #cisco</text>
+<rect x="73.5" y="458.5" width="10" height="10" fill="#3A1010" stroke="#D5D9DF" stroke-width="1"/>
+<text x="89" y="467" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">core-sw02</text>
+<text x="154.48" y="467" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">本番 #cisco</text>
+<text x="73" y="491" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ ホストを登録…</text>
+<text x="57" y="515" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ ホストを登録…(グループなし)</text>
+<text x="57" y="539" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ グループを作る…</text>
+<polyline points="26.5,557.25 30,560.75 33.5,557.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="41" y="551" width="4" height="16" fill="#2F6FB8"/>
+<text x="51" y="563" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">マクロ(自動化)</text>
+<polyline points="42.5,581.25 46,584.75 49.5,581.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="57" y="575" width="4" height="16" fill="#8A5CD6"/>
+<text x="67" y="587" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">データセンター</text>
+<text x="73" y="611" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">show-run を取る</text>
+<text x="174.48" y="611" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">#cisco</text>
+<text x="73" y="635" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ マクロを登録…</text>
+<text x="57" y="659" font-size="12" fill="#2F6FB8" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">＋ マクロを登録…(グループなし)</text>
+<polyline points="28.25,675.5 31.75,679 28.25,682.5" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="41" y="671" width="4" height="16" fill="#2F6FB8"/>
+<text x="51" y="683" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">未登録のマクロ(フォルダー)</text>
+<polyline points="26.5,701.25 30,704.75 33.5,701.25" fill="none" stroke="#6A737D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="41" y="695" width="4" height="16" fill="#E08A1E"/>
+<text x="51" y="707" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">ワークスペース</text>
+<text x="57" y="731" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">本番監視(朝)</text>
+</g>
+<rect x="241" y="111" width="4" height="706" fill="#F4F5F7"/>
+<rect x="245" y="111" width="1054" height="706" fill="#F4F5F7"/>
+<rect x="249" y="115" width="625" height="698" fill="#1A73E8"/>
+<rect x="249" y="115" width="625" height="22" fill="#1A73E8"/>
+<rect x="249" y="115" width="4" height="22" fill="#2F6FB8"/>
+<rect x="814.7" y="118.5" width="52.8" height="15" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1"/>
+<text x="841.1" y="130" font-size="11" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">view へ</text>
+<text x="259" y="130.5" font-size="12" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" xml:space="preserve">▶ #1  web01-prod</text>
+<rect x="253" y="137" width="617" height="20" fill="#F0F1F3"/>
+<text x="262" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ファイル(F)</text>
+<text x="337.58" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">編集(E)</text>
+<text x="391.16" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">設定(S)</text>
+<text x="444.74" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">コントロール(O)</text>
+<text x="542.32" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ウィンドウ(W)</text>
+<text x="628.9" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ヘルプ(H)</text>
+<rect x="253" y="157" width="617" height="652" fill="#3A1010"/>
+<g clip-path="url(#c2)">
+<text x="258" y="172.5" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Last login: Mon Dec 14 09:12:03 2026 from 10.0.0.5</text>
+<text x="258" y="187.68" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#7EE787">[admin@web01-prod ~]$ </tspan><tspan fill="#fff">systemctl status nginx</tspan></text>
+<text x="258" y="202.86" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#7EE787">● </tspan><tspan fill="#fff">nginx.service - The nginx HTTP and reverse proxy server</tspan></text>
+<text x="258" y="218.04" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)</text>
+<text x="258" y="233.22" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#fff">     Active: </tspan><tspan fill="#7EE787" font-weight="bold">active (running)</tspan><tspan fill="#fff"> since Mon 2026-12-14 08:58:41 JST</tspan></text>
+<text x="258" y="248.4" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">   Main PID: 1123 (nginx)</text>
+<text x="258" y="263.58" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">      Tasks: 5 (limit: 23060)</text>
+<text x="258" y="278.76" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">     Memory: 9.8M</text>
+<text x="258" y="293.94" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#7EE787">[admin@web01-prod ~]$ </tspan><tspan fill="#fff">tail -f /var/log/nginx/access.log</tspan></text>
+<text x="258" y="309.12" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.2.15 - - [14/Dec/2026:09:13:02 +0900] "GET / HTTP/1.1" 200 612</text>
+<text x="258" y="324.3" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.2.15 - - [14/Dec/2026:09:13:04 +0900] "GET /api/health HTTP/1.1" 200 2</text>
+<text x="258" y="339.48" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.3.21 - - [14/Dec/2026:09:13:09 +0900] "GET /login HTTP/1.1" 200 3184</text>
+<text x="258" y="354.66" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.3.21 - - [14/Dec/2026:09:13:10 +0900] "POST /login HTTP/1.1" 302 0</text>
+<text x="258" y="369.84" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.3.21 - - [14/Dec/2026:09:13:10 +0900] "GET /dashboard HTTP/1.1" 200 15520</text>
+<text x="258" y="385.02" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.2.15 - - [14/Dec/2026:09:13:14 +0900] "GET /api/health HTTP/1.1" 200 2</text>
+<text x="258" y="400.2" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.4.40 - - [14/Dec/2026:09:13:18 +0900] "GET /static/app.js HTTP/1.1" 304 0</text>
+<text x="258" y="415.38" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.2.15 - - [14/Dec/2026:09:13:24 +0900] "GET /api/health HTTP/1.1" 200 2</text>
+<text x="258" y="430.56" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.4.40 - - [14/Dec/2026:09:13:31 +0900] "GET /api/items?page=2 HTTP/1.1" 200 8812</text>
+<text x="258" y="445.74" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.3.21 - - [14/Dec/2026:09:13:33 +0900] "GET /api/items/41 HTTP/1.1" 404 153</text>
+<text x="258" y="460.92" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">10.0.2.15 - - [14/Dec/2026:09:13:34 +0900] "GET /api/health HTTP/1.1" 200 2</text>
+<text x="258" y="476.1" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"></text>
+</g>
+<rect x="858" y="157" width="12" height="652" fill="#EDEDED"/>
+<rect x="860" y="769" width="8" height="34" fill="#C2C2C2" rx="4"/>
+<rect x="878" y="115" width="417" height="347" fill="#F4F5F7"/>
+<rect x="878.5" y="115.5" width="416" height="346" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="878" y="115" width="417" height="22" fill="#F4F5F7"/>
+<rect x="878" y="115" width="4" height="22" fill="#2F6FB8"/>
+<rect x="1235.7" y="118.5" width="52.8" height="15" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1"/>
+<text x="1262.1" y="130" font-size="11" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">view へ</text>
+<text x="888" y="130.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">#2  db01-prod</text>
+<rect x="882" y="137" width="409" height="20" fill="#F0F1F3"/>
+<text x="891" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ファイル(F)</text>
+<text x="966.58" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">編集(E)</text>
+<text x="1020.16" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">設定(S)</text>
+<text x="1073.74" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">コントロール(O)</text>
+<text x="1171.32" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ウィンドウ(W)</text>
+<text x="1257.9" y="151" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ヘルプ(H)</text>
+<rect x="882" y="157" width="409" height="301" fill="#3A1010"/>
+<g clip-path="url(#c3)">
+<text x="887" y="172.5" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#7EE787">[postgres@db01-prod ~]$ </tspan><tspan fill="#fff">psql -c 'select now(), pg_is_in_recovery();'</tspan></text>
+<text x="887" y="187.68" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">              now              | pg_is_in_recovery</text>
+<text x="887" y="202.86" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">-------------------------------+-------------------</text>
+<text x="887" y="218.04" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"> 2026-12-14 09:13:40.218+09    | f</text>
+<text x="887" y="233.22" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">(1 row)</text>
+<text x="887" y="248.4" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"></text>
+<text x="887" y="263.58" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#7EE787">[postgres@db01-prod ~]$ </tspan><tspan fill="#fff">df -h /var/lib/pgsql</tspan></text>
+<text x="887" y="278.76" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Filesystem      Size  Used Avail Use% Mounted on</text>
+<text x="887" y="293.94" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">/dev/sdb1       500G  212G  288G  43% /var/lib/pgsql</text>
+<text x="887" y="309.12" font-size="11.5" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve"><tspan fill="#7EE787">[postgres@db01-prod ~]$ </tspan><tspan fill="#fff"></tspan></text>
+</g>
+<rect x="1279" y="157" width="12" height="301" fill="#EDEDED"/>
+<rect x="1281" y="418" width="8" height="34" fill="#C2C2C2" rx="4"/>
+<rect x="878" y="466" width="417" height="347" fill="#F4F5F7"/>
+<rect x="878.5" y="466.5" width="416" height="346" fill="none" stroke="#D5D9DF" stroke-width="1"/>
+<rect x="878" y="466" width="417" height="22" fill="#F4F5F7"/>
+<rect x="878" y="466" width="4" height="22" fill="#8A5CD6"/>
+<rect x="1235.7" y="469.5" width="52.8" height="15" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1"/>
+<text x="1262.1" y="481" font-size="11" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">view へ</text>
+<text x="888" y="481.5" font-size="12" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">#3  core-sw01</text>
+<rect x="882" y="488" width="409" height="20" fill="#F0F1F3"/>
+<text x="891" y="502" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ファイル(F)</text>
+<text x="966.58" y="502" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">編集(E)</text>
+<text x="1020.16" y="502" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">設定(S)</text>
+<text x="1073.74" y="502" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">コントロール(O)</text>
+<text x="1171.32" y="502" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ウィンドウ(W)</text>
+<text x="1257.9" y="502" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">ヘルプ(H)</text>
+<rect x="882" y="508" width="409" height="301" fill="#3A1010"/>
+<g clip-path="url(#c4)">
+<text x="887" y="523.5" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">core-sw01#show ip interface brief</text>
+<text x="887" y="538.68" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Interface              IP-Address      OK? Method Status  Protocol</text>
+<text x="887" y="553.86" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Vlan1                  unassigned      YES NVRAM  admin down down</text>
+<text x="887" y="569.04" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Vlan10                 10.0.10.1       YES NVRAM  up      up</text>
+<text x="887" y="584.22" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">Vlan20                 10.0.20.1       YES NVRAM  up      up</text>
+<text x="887" y="599.4" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">GigabitEthernet1/0/1   unassigned      YES unset  up      up</text>
+<text x="887" y="614.58" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">GigabitEthernet1/0/2   unassigned      YES unset  up      up</text>
+<text x="887" y="629.76" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">GigabitEthernet1/0/3   unassigned      YES unset  down    down</text>
+<text x="887" y="644.94" font-size="11.5" fill="#fff" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" xml:space="preserve">core-sw01#</text>
+</g>
+<rect x="1279" y="508" width="12" height="301" fill="#EDEDED"/>
+<rect x="1281" y="769" width="8" height="34" fill="#C2C2C2" rx="4"/>
+<rect x="21" y="817" width="1278" height="22" fill="#F0F0F0"/>
+<line x1="21" y1="817.5" x2="1299" y2="817.5" stroke="#DADADA" stroke-width="1"/>
+<text x="33" y="832.2" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">トリガー: Ctrl+G を 500ms 以内に 2 回</text>
+<text x="281.16" y="832.2" font-size="11.5" fill="#6A737D" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">メモに貼って、上の欄に語を入れて Enter で絞り込めます。</text>
+<circle cx="901" cy="66" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="901" y="70.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="371" cy="95" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="371" y="99.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<circle cx="141" cy="125" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="141" y="129.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<circle cx="420" cy="126" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="420" y="130.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<circle cx="715" cy="147" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="715" y="151.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<circle cx="804" cy="126" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="804" y="130.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<circle cx="1079" cy="828" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="1079" y="832.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<circle cx="535.52" cy="95" r="11" fill="#D6336C" stroke="#fff" stroke-width="2"/>
+<text x="535.52" y="99.5" font-size="13" fill="#fff" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<text x="1308" y="860" font-size="11" fill="#8A929B" text-anchor="end" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif">ttmux 画面イメージ(コードから起こした図・実際の画面とは細部が違います)</text>
+</svg>
