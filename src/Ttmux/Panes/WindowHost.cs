@@ -148,7 +148,16 @@ internal sealed class WindowHost : Panel
             _ => false,
         };
         base.WndProc(ref m);
-        // Tera Term がまだクリックを処理している最中なので、終わってから選択とフォーカスを移す
-        if (clicked && HasChild && IsHandleCreated) BeginInvoke(() => ChildClicked?.Invoke(this, EventArgs.Empty));
+        // Tera Term がまだクリックを処理している最中なので、終わってから選択とフォーカスを移す。
+        // 1 回のクリックで WM_PARENTNOTIFY と WM_MOUSEACTIVATE の両方が来るので、まとめて 1 回にする
+        if (!clicked || _clickPending || !HasChild || !IsHandleCreated) return;
+        _clickPending = true;
+        BeginInvoke(() =>
+        {
+            _clickPending = false;
+            ChildClicked?.Invoke(this, EventArgs.Empty);
+        });
     }
+
+    private bool _clickPending;
 }

@@ -53,7 +53,7 @@ internal sealed class PaneView : Control
         _menuBar.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.Visible = false;
         _host.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
-        _host.ChildClicked += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
+        _host.ChildClicked += (_, _) => TerminalClicked?.Invoke(this, EventArgs.Empty);
         _message.MouseDown += (_, _) => Activated?.Invoke(this, EventArgs.Empty);
         _message.MouseUp += (_, e) =>
         {
@@ -63,6 +63,9 @@ internal sealed class PaneView : Control
 
     /// <summary>ペインがクリックされたなど、選ばれたとき。</summary>
     public event EventHandler? Activated;
+
+    /// <summary>中の Tera Term(端末の面)がクリックされたとき。</summary>
+    public event EventHandler? TerminalClicked;
 
     /// <summary>見出しが右クリックされたとき(画面上の点)。</summary>
     public event Action<PaneView, Point>? ContextRequested;
@@ -159,7 +162,6 @@ internal sealed class PaneView : Control
         {
             if (_focused == value) return;
             _focused = value;
-            LayoutChildren();
             Invalidate();
         }
     }
@@ -275,8 +277,10 @@ internal sealed class PaneView : Control
     {
         get
         {
-            var normal = _focused ? LogicalToDeviceUnits(_activeBorder) : 1;
-            return _floating ? Math.Max(LogicalToDeviceUnits(FloatGripWidth), normal) : normal;
+            // 選択中かどうかで太さを変えると、切り替えるたびに Tera Term の大きさ(行と桁)が変わってしまう。
+            // どのペインも選択中の太さぶん空けておき、選んでいないペインは外側 1 ピクセルだけ線を引く
+            var width = LogicalToDeviceUnits(_activeBorder);
+            return _floating ? Math.Max(LogicalToDeviceUnits(FloatGripWidth), width) : width;
         }
     }
 
@@ -366,7 +370,14 @@ internal sealed class PaneView : Control
         var g = e.Graphics;
         var hh = LogicalToDeviceUnits(HeaderHeight);
         // 選択中のペインは、太い枠と見出しを選択中の色で塗って、ひと目で分かるようにする
-        g.Clear(_flashOn ? Theme.Prefix : _focused ? _activeColor : _inView ? (_viewInput ? ViewInputColor : ViewColor) : Theme.Line);
+        if (_flashOn || _focused || _inView)
+            g.Clear(_flashOn ? Theme.Prefix : _focused ? _activeColor : _viewInput ? ViewInputColor : ViewColor);
+        else
+        {
+            g.Clear(Theme.Back);
+            using var line = new Pen(Theme.Line);
+            g.DrawRectangle(line, 0, 0, Width - 1, Height - 1);
+        }
         var headBack = _flashOn ? Theme.Prefix : _focused ? _activeColor : Theme.Back;
         var headText = _focused || _flashOn ? (IsLight(headBack) ? Theme.Text : Color.White) : Theme.SubText;
         using (var head = new SolidBrush(headBack))

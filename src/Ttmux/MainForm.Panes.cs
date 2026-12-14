@@ -58,6 +58,7 @@ internal sealed partial class MainForm
             else pane.FocusTerminal();
         };
         pane.Activated += (_, _) => FocusPane(pane);
+        pane.TerminalClicked += (_, _) => FocusClickedPane(pane);
         pane.Exited += (_, _) => RemovePane(pane);
         pane.ContextRequested += ShowPaneMenu;
         pane.FloatMoved += (_, _) => OnFloatMoved(pane);
@@ -129,7 +130,25 @@ internal sealed partial class MainForm
     private void OnForeignMouseDown(IntPtr hwnd)
     {
         var pane = PaneOfWindow(hwnd);
-        if (pane != null) FocusPane(pane);
+        if (pane != null) FocusClickedPane(pane);
+    }
+
+    /// <summary>
+    /// 端末の面がクリックされたペインを選ぶ。クリックは複数の道筋から届くので、
+    /// すでに選択中でキー入力もその Tera Term にあるなら何もしない。
+    /// </summary>
+    internal void FocusClickedPane(PaneView pane)
+    {
+        var hasKeys = pane.Host.HasChild && Win32.HasKeyboardFocus(pane.Host.Child);
+        var tab = CurrentTab;
+        if (tab == null || !tab.Panes.Contains(pane))
+        {
+            // 切り離した別ウィンドウのペインは、キー入力だけ移す
+            if (!hasKeys) pane.FocusTerminal();
+            return;
+        }
+        if (tab.FocusedPane == pane && hasKeys) return;
+        FocusPane(pane);
     }
 
     /// <summary>今のタブで、そのウィンドウ(またはその子)を入れているペイン。</summary>

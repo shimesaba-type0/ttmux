@@ -213,6 +213,30 @@ internal static class Win32
     }
 
     /// <summary>別のプロセスのウィンドウへキーボードフォーカスを移す。</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GUITHREADINFO
+    {
+        public int cbSize;
+        public uint flags;
+        public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret;
+        public RECT rcCaret;
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO lpgui);
+
+    /// <summary>
+    /// そのウィンドウ(またはその子)がいまキーボードフォーカスを持っているか。別プロセスのものでも調べられる。
+    /// </summary>
+    public static bool HasKeyboardFocus(IntPtr hWnd)
+    {
+        var thread = GetWindowThreadProcessId(hWnd, out _);
+        var info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
+        if (thread == 0 || !GetGUIThreadInfo(thread, ref info)) return false;
+        return info.hwndFocus == hWnd || (info.hwndFocus != IntPtr.Zero && IsChild(hWnd, info.hwndFocus));
+    }
+
     public static void FocusForeignWindow(IntPtr hWnd)
     {
         var target = GetWindowThreadProcessId(hWnd, out _);
