@@ -1116,7 +1116,7 @@ def fig_settings():
     fx = form_row(s, px, yy + 6, "メモとビューワーの文字", lw)
     s.rect(fx, yy, 110, 36, fill="#FFFFFF", stroke=LINE)
     s.text(fx + 55, yy + 23, "Aa あア 123", size=12, anchor="middle", mono=True)
-    s.text(fx + 118, yy + 14, "自動(BIZ UDゴシック)  10 pt", size=11.5)
+    s.text(fx + 118, yy + 14, "自動(BIZ UDGothic)  10 pt", size=11.5)
     bx = fx + 118
     bx += button(s, bx, yy + 18, "フォント…", size=11, h=20) + 4
     bx += button(s, bx, yy + 18, "自動に戻す", size=11, h=20) + 4

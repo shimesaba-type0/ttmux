@@ -72,7 +72,7 @@
 <text x="37" y="443" font-size="12" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">メモとビューワーの文字</text>
 <rect x="217" y="421" width="110" height="36" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1"/>
 <text x="272" y="444" font-size="12" fill="#1F2328" font-family="Consolas,'BIZ UDGothic','MS Gothic','Noto Sans Mono CJK JP',monospace" text-anchor="middle" xml:space="preserve">Aa あア 123</text>
-<text x="335" y="435" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">自動(BIZ UDゴシック)  10 pt</text>
+<text x="335" y="435" font-size="11.5" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" xml:space="preserve">自動(BIZ UDGothic)  10 pt</text>
 <rect x="335" y="439" width="77" height="20" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
 <text x="373.5" y="453.18" font-size="11" fill="#1F2328" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif" text-anchor="middle" xml:space="preserve">フォント…</text>
 <rect x="416" y="439" width="77" height="20" fill="#FDFDFD" stroke="#BFC5CC" stroke-width="1" rx="3"/>
