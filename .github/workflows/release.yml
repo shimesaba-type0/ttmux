@@ -1,6 +1,6 @@
 name: release
 
-# v で始まるタグ(例: v0.1.95)を push すると、ビルドして zip を GitHub のリリースに添付する。
+# v で始まるタグ(例: v0.1.1)を push すると、ビルドして zip を GitHub のリリースに添付する。
 on:
   push:
     tags: ["v*"]
@@ -23,16 +23,17 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $ver = $tag.Substring(1)
-          if ($ver -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
-            Write-Error "タグは v0.1.0 や v0.2.0-beta.1 の形にしてください: $tag"
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z.-]+)?$') {
+            Write-Error "タグは v0.1.1 や v0.2.0-beta.1 の形にしてください: $tag"
             exit 1
           }
-          # main のビルド(例: 0.1.95)と同じ番号のタグ(v0.1.95)を打てば、zip の名前も exe の版もそのビルドと一致する
-          $mm = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.VersionMajorMinor | Where-Object { $_ } | Select-Object -First 1
-          if ($mm -and -not $ver.StartsWith("$mm.")) {
-            "::warning::タグ $tag の上 2 桁が Directory.Build.props の VersionMajorMinor ($mm) と違います。リリースはタグの版で作ります"
+          # main のビルドと同じ 4 桁の形: タグの 3 桁 + このリリースのビルド番号(例: v0.1.1 → 0.1.1.7)
+          $ver = "$($Matches[1]).${{ github.run_number }}$($Matches[2])"
+          $base = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ($base -and $base -ne $Matches[1]) {
+            "::warning::タグ $tag の 3 桁が Directory.Build.props の Version ($base) と違います。リリースはタグの 3 桁で作ります"
           }
+          "リリースの版: $ver"
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$ver" >> $env:GITHUB_OUTPUT
           "prerelease=$($ver.Contains('-'))".ToLower() >> $env:GITHUB_OUTPUT
